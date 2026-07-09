@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OfficeJok — Sarung Jok Custom Premium</title>
+  <link rel="stylesheet" href="_ds/officejok-design-system-a3238d4b-129b-4725-8c81-c27871bb7f5f/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/officejok-design-system-a3238d4b-129b-4725-8c81-c27871bb7f5f/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/officejok-design-system-a3238d4b-129b-4725-8c81-c27871bb7f5f/tokens/spacing.css">
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script src="_ds/officejok-design-system-a3238d4b-129b-4725-8c81-c27871bb7f5f/_ds_bundle.js"></script>
+  <script src="cart-utils.js"></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{background:var(--canvas);color:var(--ink);font-family:var(--font-sans);overflow-x:hidden}
+    a{color:inherit;text-decoration:none}
+    img{display:block;max-width:100%}
+    .oj-inner{max-width:1280px;margin:0 auto;padding:0 var(--space-xl)}
+    .oj-hscroll{display:flex;gap:var(--space-sm);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .oj-hscroll::-webkit-scrollbar{display:none}
+    .oj-hv{transition:transform .2s ease;cursor:pointer}.oj-hv:hover{transform:translateY(-3px)}
+    .oj-nl{transition:color .15s}.oj-nl:hover{color:var(--primary)!important}
+    input[type=range].ba-s{-webkit-appearance:none;appearance:none;width:100%;height:100%;background:transparent;cursor:ew-resize;position:absolute;inset:0;opacity:0;margin:0}
+    input[type=range].ba-s::-webkit-slider-thumb{-webkit-appearance:none}
+    @media(max-width:768px){.oj-inner{padding:0 var(--space-sm)}}
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const DS = window.OfficeJokDesignSystem_a3238d;
+    const { Button, FeatureCard, Badge, SpecCell, CTABand, LiveryBand } = DS;
+
+    const NAV = [
+      {l:'Produk',h:'produk.html'},
+      {l:'Layanan',h:'layanan.html'},
+      {l:'Portfolio',h:'portfolio.html'},
+      {l:'Tentang Kami',h:'tentang-kami.html'},
+      {l:'FAQ',h:'faq.html'},
+      {l:'Kontak',h:'kontak.html'},
+    ];
+
+    function SearchBar(){
+      const [q,setQ]=React.useState(()=>{try{return new URLSearchParams(location.search).get('q')||'';}catch{return '';}});
+      const sub=(e)=>{e.preventDefault();if(q.trim())location.href=`produk.html?q=${encodeURIComponent(q.trim())}`;};      
+      return(
+        <form onSubmit={sub} className="ojsb" style={{display:'flex',alignItems:'center',background:'var(--canvas-elevated)',border:'1px solid var(--hairline)',height:36,maxWidth:240,flex:'0 1 240px'}}>
+          <button type="submit" style={{background:'none',border:'none',cursor:'pointer',padding:'0 10px',display:'flex',alignItems:'center',color:'var(--muted)',flexShrink:0}}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          </button>
+          <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Cari produk..." style={{flex:1,height:'100%',background:'none',border:'none',outline:'none',color:'var(--ink)',fontFamily:'var(--font-sans)',fontSize:12,minWidth:0,padding:'0 8px 0 0'}}/>
+        </form>
+      );
+    }
+
+    function UserBtn(){
+      const [open,setOpen]=React.useState(false);
+      const ref=React.useRef(null);
+      React.useEffect(()=>{
+        if(!open)return;
+        const h=(e)=>{if(ref.current&&!ref.current.contains(e.target))setOpen(false);};
+        document.addEventListener('mousedown',h);
+        return()=>document.removeEventListener('mousedown',h);
+      },[open]);
+      return(
+        <div ref={ref} style={{position:'relative',flexShrink:0}}>
+          <button onClick={()=>setOpen(o=>!o)} style={{width:40,height:40,background:'none',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',color:open?'var(--primary)':'var(--ink)'}}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </button>
+          {open&&(
+            <div style={{position:'absolute',top:'calc(100% + 12px)',right:0,width:280,background:'var(--canvas-elevated)',border:'1px solid var(--hairline)',padding:'var(--space-md)',zIndex:150,boxShadow:'0 8px 32px rgba(0,0,0,0.5)'}}>
+              <div style={{fontSize:'var(--fs-display-md)',fontWeight:500,color:'var(--ink)',letterSpacing:'var(--ls-display-md)',marginBottom:'var(--space-xxs)'}}>Selamat Datang</div>
+              <div style={{fontSize:'var(--fs-body-sm)',color:'var(--body)',marginBottom:'var(--space-md)'}}>Kelola Keranjang &amp; Pesanan Anda</div>
+              <div style={{height:1,background:'var(--hairline)',marginBottom:'var(--space-md)'}}/>
+              <div style={{display:'flex',gap:'var(--space-xs)',marginBottom:'var(--space-sm)'}}>
+                <button style={{flex:1,height:44,background:'var(--primary)',color:'#fff',border:'none',fontFamily:'var(--font-sans)',fontSize:'var(--fs-button)',fontWeight:700,letterSpacing:'var(--ls-button)',textTransform:'uppercase',cursor:'pointer'}}>Masuk</button>
+                <button style={{flex:1,height:44,background:'transparent',color:'var(--ink)',border:'1px solid var(--hairline)',fontFamily:'var(--font-sans)',fontSize:'var(--fs-button)',fontWeight:700,letterSpacing:'var(--ls-button)',textTransform:'uppercase',cursor:'pointer'}}>Daftar</button>
+              </div>
+              <a href="kontak.html" style={{fontSize:10,fontWeight:600,letterSpacing:'1px',textTransform:'uppercase',color:'var(--muted)'}}>Hubungi Kami</a>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function CartBtn(){
+      const [cnt,setCnt]=React.useState(()=>{try{const c=JSON.parse(localStorage.getItem('oj_cart')||'[]');return c.reduce((a,i)=>a+(i.qty||1),0);}catch{return 0;}});
+      React.useEffect(()=>{const h=()=>{try{const c=JSON.parse(localStorage.getItem('oj_cart')||'[]');setCnt(c.reduce((a,i)=>a+(i.qty||1),0));}catch{}};window.addEventListener('ojcart',h);return()=>window.removeEventListener('ojcart',h);},[]);
+      return(
+        <a href="keranjang.html" style={{position:'relative',display:'inline-flex',alignItems:'center',justifyContent:'center',width:40,height:40,color:'var(--ink)',flexShrink:0}}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+          {cnt>0&&<span style={{position:'absolute',top:2,right:2,minWidth:16,height:16,borderRadius:9999,background:'var(--primary)',color:'#fff',fontSize:9,fontWeight:700,display:'flex',alignItems:'center',justifyContent:'center',padding:'0 3px'}}>{cnt>9?'9+':cnt}</span>}
+        </a>
+      );
+    }
+
+    function SiteNav({cur='',transparent=false}){
+      const [sc,setSc] = React.useState(false);
+      const [op,setOp] = React.useState(false);
+      React.useEffect(()=>{
+        if(!transparent)return;
+        const h=()=>setSc(window.scrollY>60);
+        window.addEventListener('scroll',h,{passive:true});
+        return()=>window.removeEventListener('scroll',h);
+      },[transparent]);
+      const solid = !transparent||sc;
+      return(<>
+        <nav style={{position:'fixed',top:0,left:0,right:0,zIndex:100,height:64,display:'flex',alignItems:'center',padding:'0 var(--space-xl)',boxSizing:'border-box',fontFamily:'var(--font-sans)',background:solid?'var(--canvas)':'rgba(24,24,24,0.75)',borderBottom:`1px solid ${solid?'var(--hairline)':'rgba(48,48,48,0.4)'}`,backdropFilter:solid?'none':'blur(20px)',transition:'background .35s,border-color .35s'}}>
+          <a href="index.html" style={{fontWeight:700,fontSize:13,letterSpacing:'2.5px',textTransform:'uppercase',color:'var(--primary)',flexShrink:0}}>OfficeJok</a>
+          <div className="ojdl" style={{display:'flex',gap:'var(--space-md)',flex:1,justifyContent:'center'}}>
+            {NAV.map(n=><a key={n.h} href={n.h} className="oj-nl" style={{fontSize:'var(--fs-nav)',fontWeight:600,letterSpacing:'var(--ls-nav)',textTransform:'uppercase',color:cur===n.h?'var(--primary)':'var(--ink)'}}>{n.l}</a>)}
+          </div>
+          <div style={{display:'flex',gap:4,alignItems:'center',flexShrink:0}}>
+            <SearchBar/>
+            <CartBtn/>
+            <UserBtn/>
+            <button onClick={()=>setOp(true)} className="ojhb" style={{background:'none',border:'none',color:'var(--ink)',fontSize:22,cursor:'pointer',padding:4,lineHeight:1}}>☰</button>
+          </div>
+        </nav>
+        {op&&<div style={{position:'fixed',inset:0,zIndex:200,background:'var(--canvas)',display:'flex',flexDirection:'column',padding:'var(--space-xl)',fontFamily:'var(--font-sans)'}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'var(--space-xl)'}}>
+            <span style={{fontWeight:700,fontSize:13,letterSpacing:'2.5px',textTransform:'uppercase',color:'var(--primary)'}}>OfficeJok</span>
+            <button onClick={()=>setOp(false)} style={{background:'none',border:'none',color:'var(--ink)',fontSize:24,cursor:'pointer'}}>✕</button>
+          </div>
+          {[{l:'Beranda',h:'index.html'},...NAV,{l:'Keranjang',h:'keranjang.html'}].map(n=><a key={n.h} href={n.h} style={{fontSize:'var(--fs-display-md)',fontWeight:500,color:'var(--ink)',padding:'var(--space-sm) 0',borderBottom:'1px solid var(--hairline)',display:'block'}}>{n.l}</a>)}
+          <a href="https://wa.me/6281234567890" style={{marginTop:'var(--space-xl)',height:48,background:'var(--primary)',color:'#fff',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:700,fontSize:'var(--fs-button)',letterSpacing:'var(--ls-button)',textTransform:'uppercase'}}>Hubungi via WhatsApp</a>
+        </div>}
+        <style>{`@media(max-width:900px){.ojdl,.ojsb{display:none!important}}@media(min-width:901px){.ojhb{display:none!important}}`}</style>
+      </>);
+    }
+
+    function SiteFooter(){
+      const {Footer} = window.OfficeJokDesignSystem_a3238d;
+      return React.createElement(Footer,{brandName:'OfficeJok',columns:[
+        {heading:'Produk',links:['Kulit Premium','Sport Edition','Fabric Comfort','Full Custom']},
+        {heading:'Layanan',links:['Pembuatan Custom','Jasa Pemasangan','Konsultasi Material','Perbaikan Jok']},
+        {heading:'Informasi',links:['Tentang Kami','Portfolio','FAQ','Garansi Produk']},
+        {heading:'Kontak',links:['0812-3456-7890','info@officejok.id','Senin–Sabtu 08–17 WIB']},
+        {heading:'Ikuti Kami',links:['Instagram','TikTok','YouTube','Facebook']},
+      ]});
+    }
+
+    function WAFAB(){
+      return(<a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" style={{position:'fixed',bottom:28,right:28,zIndex:90,width:56,height:56,borderRadius:'50%',background:'#25D366',display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 4px 20px rgba(0,0,0,0.4)'}}>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      </a>);
+    }
+
+    function FadeIn({children,style,delay=0}){
+      const ref=React.useRef(null);
+      React.useEffect(()=>{
+        const el=ref.current;if(!el)return;
+        Object.assign(el.style,{opacity:0,transform:'translateY(28px)',transition:`opacity .65s ${delay}s ease,transform .65s ${delay}s ease`});
+        const obs=new IntersectionObserver(([e])=>{if(e.isIntersecting){el.style.opacity=1;el.style.transform='none';obs.disconnect();}},{threshold:.08});
+        obs.observe(el);return()=>obs.disconnect();
+      },[]);
+      return <div ref={ref} style={style}>{children}</div>;
+    }
+
+    function SecLabel({c,children}){return<div style={{fontSize:'var(--fs-caption-upper)',fontWeight:600,letterSpacing:'var(--ls-caption-upper)',textTransform:'uppercase',color:c||'var(--muted)',marginBottom:'var(--space-xs)'}}>{children}</div>;}
+
+    // ── HERO ─────────────────────────────────────────────────────────────────
+    function Hero(){
+      return(
+        <section style={{position:'relative',minHeight:'100vh',display:'flex',alignItems:'flex-end',overflow:'hidden',background:'var(--canvas)'}}>
+          <div style={{position:'absolute',inset:0,background:'linear-gradient(140deg,#0c0c0c 0%,#1c0a0a 30%,#181818 60%,#0d0d0d 100%)'}}/>
+          <div style={{position:'absolute',inset:0,backgroundImage:'linear-gradient(rgba(218,41,28,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(218,41,28,.02) 1px,transparent 1px)',backgroundSize:'80px 80px'}}/>
+          <div style={{position:'absolute',right:-40,top:'50%',transform:'translateY(-55%)',fontSize:'52vw',fontWeight:700,color:'rgba(218,41,28,.035)',lineHeight:1,userSelect:'none',letterSpacing:'-20px',fontFamily:'var(--font-sans)'}}>OJ</div>
+          <div style={{position:'absolute',bottom:0,left:0,right:0,height:'50%',background:'linear-gradient(to top,rgba(24,24,24,1),transparent)'}}/>
+          <div style={{position:'relative',width:'100%',padding:'160px var(--space-xl) var(--space-xxl)',boxSizing:'border-box'}}>
+            <div className="oj-inner" style={{padding:0,maxWidth:1280,margin:'0 auto',paddingLeft:'var(--space-xl)',paddingRight:'var(--space-xl)'}}>
+              <div style={{marginBottom:'var(--space-sm)'}}><Badge variant="primary">Sarung Jok Premium · Custom Order</Badge></div>
+              <h1 style={{fontSize:'clamp(36px,5.5vw,80px)',fontWeight:500,letterSpacing:'var(--ls-display-mega)',lineHeight:1.05,color:'var(--ink)',maxWidth:800,marginBottom:'var(--space-sm)'}}>
+                Sarung Jok Custom.<br/>Presisi. Premium.<br/><span style={{color:'var(--primary)'}}>Sempurna.</span>
+              </h1>
+              <p style={{fontSize:'var(--fs-body-md)',color:'var(--body)',lineHeight:'var(--lh-body)',maxWidth:480,marginBottom:'var(--space-lg)'}}>
+                Dibuat khusus sesuai tipe kendaraan Anda. Material premium, jahitan presisi, garansi 5 tahun. Lebih dari 500 klien puas di seluruh Indonesia.
+              </p>
+              <div style={{display:'flex',gap:'var(--space-xs)',flexWrap:'wrap',marginBottom:'var(--space-xxl)'}}>
+                <Button variant="primary" onClick={()=>location.href='kontak.html'}>Minta Penawaran</Button>
+                <Button variant="outline-dark" onClick={()=>location.href='produk.html'}>Lihat Produk</Button>
+              </div>
+              <div style={{display:'flex',gap:'var(--space-xl)',flexWrap:'wrap',paddingTop:'var(--space-lg)',borderTop:'1px solid var(--hairline)'}}>
+                {[['500+','Klien Puas'],['5 Thn','Garansi Resmi'],['50+','Pilihan Material'],['8+','Tahun Berpengalaman']].map(([v,l])=>(
+                  <div key={l}>
+                    <div style={{fontSize:'var(--fs-display-lg)',fontWeight:700,color:'var(--ink)',letterSpacing:'var(--ls-display-lg)',lineHeight:1}}>{v}</div>
+                    <div style={{fontSize:'var(--fs-caption-upper)',fontWeight:600,letterSpacing:'var(--ls-caption-upper)',textTransform:'uppercase',color:'var(--body)',marginTop:4}}>{l}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    // ── FEATURED PRODUCTS ────────────────────────────────────────────────────
+    function FeaturedProducts(){
+      const items=[
+        {label:'Paling Populer',title:'Kulit Premium',body:'Material PU Leather grade A, lembut dan tahan lama. 20+ pilihan warna. Fit sempurna untuk semua tipe kendaraan.'},
+        {label:'Sport Edition',title:'Carbon Sport',body:'Kombinasi PU Leather dan aksen carbon fiber. Tampilan sporty dan agresif untuk kendaraan performance.'},
+        {label:'Eksklusif',title:'Artisan Series',body:'Kulit asli Nappa dikerjakan sepenuhnya manual. Bordir nama, logo, atau motif sesuai permintaan Anda.'},
+      ];
+      return(
+        <section style={{padding:'var(--space-super) 0',background:'var(--canvas)'}}>
+          <div className="oj-inner">
+            <FadeIn style={{marginBottom:'var(--space-xl)'}}>
+              <SecLabel>Produk Unggulan</SecLabel>
+              <h2 style={{fontSize:'var(--fs-display-xl)',fontWeight:500,letterSpacing:'var(--ls-display-xl)',lineHeight:'var(--lh-display-xl)',color:'var(--ink)',maxWidth:600,margin:0}}>Material Terbaik untuk Kendaraan Terbaik</h2>
+            </FadeIn>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',gap:'var(--space-sm)'}}>
+              {items.map((p,i)=>(
+                <FadeIn key={i} delay={i*.1}>
+                  <div className="oj-hv" onClick={()=>location.href='produk.html'}>
+                    <FeatureCard variant="dark" label={p.label} title={p.title} body={p.body} cta="Lihat Detail"/>
+                  </div>
+                </FadeIn>
+              ))}
+            </div>
+            <FadeIn style={{marginTop:'var(--space-xl)',display:'flex',justifyContent:'center'}}>
+              <Button variant="outline-dark" onClick={()=>location.href='produk.html'}>Lihat Semua Produk</Button>
+            </FadeIn>
+          </div>
+        </section>
+      );
+    }
+
+    // ── WHY CUSTOM ───────────────────────────────────────────────────────────
+    function WhyCustom(){
+      const reasons=[
+        {n:'01',t:'Fit Sempurna',b:'Dipola khusus sesuai tipe kendaraan Anda. Tidak ada bagian yang longgar atau berkerut.'},
+        {n:'02',t:'Material Premium',b:'Kulit asli, PU Leather, suede, dan fabric pilihan terbaik yang tahan lama dan nyaman.'},
+        {n:'03',t:'Garansi 5 Tahun',b:'Setiap produk dilindungi garansi resmi untuk jahitan dan material selama 5 tahun penuh.'},
+        {n:'04',t:'Jahitan Presisi',b:'Dikerjakan oleh tangan-tangan terampil dengan standar kualitas premium di setiap detail.'},
+      ];
+      return(
+        <section style={{background:'var(--canvas-elevated)',padding:'var(--space-super) 0',borderTop:'1px solid var(--hairline)'}}>
+          <div className="oj-inner">
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(320px,1fr))',gap:'var(--space-super)',alignItems:'start'}}>
+              <FadeIn>
+                <SecLabel>Mengapa Custom?</SecLabel>
+                <h2 style={{fontSize:'var(--fs-display-xl)',fontWeight:500,letterSpacing:'var(--ls-display-xl)',lineHeight:'var(--lh-display-xl)',color:'var(--ink)',marginBottom:'var(--space-md)',margin:'0 0 var(--space-md)'}}>
+                  Bukan Sekedar Sarung Jok. Ini Identitas Kendaraan Anda.
+                </h2>
+                <p style={{fontSize:'var(--fs-body-md)',color:'var(--body)',lineHeight:'var(--lh-body)',maxWidth:440,marginBottom:'var(--space-lg)'}}>
+                  Sarung jok custom OfficeJok dibuat eksklusif untuk kendaraan Anda — bukan produk massal yang asal pasang. Setiap jahitan mencerminkan standar kualitas premium yang kami jaga sejak 2016.
+                </p>
+                <Button variant="primary" onClick={()=>location.href='kontak.html'}>Konsultasi Gratis</Button>
+              </FadeIn>
+              <FadeIn style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'var(--space-sm)'}}>
+                {reasons.map(r=>(
+                  <div key={r.n} style={{padding:'var(--space-sm)',border:'1px solid var(--hairline)',background:'var(--canvas)'}}>
+                    <div style={{fontSize:28,fontWeight:700,color:'var(--primary)',letterSpacing:'-1px',marginBottom:'var(--space-xxs)',lineHeight:1}}>{r.n}</div>
+                    <div style={{fontSize:'var(--fs-title-sm)',fontWeight:600,color:'var(--ink)',marginBottom:'var(--space-xxs)',letterSpacing:'var(--ls-title-sm)'}}>{r.t}</div>
+                    <div style={{fontSize:'var(--fs-body-md)',color:'var(--body)',lineHeight:'var(--lh-body)'}}>{r.b}</div>
+                  </div>
+                ))}
+              </FadeIn>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    // ── BEFORE / AFTER ───────────────────────────────────────────────────────
+    function BeforeAfter(){
+      const [pos,setPos] = React.useState(50);
+      return(
+        <section style={{background:'var(--canvas)',padding:'var(--space-super) 0',borderTop:'1px solid var(--hairline)'}}>
+          <div className="oj-inner">
+            <FadeIn style={{marginBottom:'var(--space-xl)',display:'flex',justifyContent:'space-between',alignItems:'flex-end',flexWrap:'wrap',gap:'var(--space-md)'}}>
+              <div>
+                <SecLabel>Sebelum &amp; Sesudah</SecLabel>
+                <h2 style={{fontSize:'var(--fs-display-xl)',fontWeight:500,letterSpacing:'var(--ls-display-xl)',lineHeight:'var(--lh-display-xl)',color:'var(--ink)',margin:0}}>Transformasi yang Bisa Anda Rasakan</h2>
+              </div>
+              <p style={{fontSize:'var(--fs-body-md)',color:'var(--body)',maxWidth:340,lineHeight:'var(--lh-body)',margin:0}}>Geser slider untuk melihat perbedaan nyata sebelum dan sesudah pemasangan.</p>
+            </FadeIn>
+            <div style={{position:'relative',overflow:'hidden',aspectRatio:'16/7',background:'#111',userSelect:'none'}}>
+              <div style={{position:'absolute',inset:0,background:'repeating-linear-gradient(45deg,#221c18 0px,#221c18 3px,#1a1410 3px,#1a1410 16px)',display:'flex',alignItems:'center',justifyContent:'flex-start'}}>
+                <div style={{padding:'var(--space-xl)',marginLeft:'6%'}}>
+                  <div style={{fontSize:'var(--fs-caption-upper)',fontWeight:600,letterSpacing:'var(--ls-caption-upper)',textTransform:'uppercase',color:'var(--muted)',marginBottom:8}}>Sebelum</div>
+                  <div style={{fontSize:'var(--fs-display-lg)',fontWeight:500,color:'var(--body)',lineHeight:1.2}}>Jok Pabrik<br/>Standar</div>
+                </div>
+              </div>
+              <div style={{position:'absolute',inset:0,clipPath:`polygon(${pos}% 0%,100% 0%,100% 100%,${pos}% 100%)`,background:'linear-gradient(135deg,#1e1e1e,#2d2d2d)',display:'flex',alignItems:'center',justifyContent:'flex-end'}}>
+                <div style={{padding:'var(--space-xl)',marginRight:'6%',textAlign:'right'}}>
+                  <div style={{fontSize:'var(--fs-caption-upper)',fontWeight:600,letterSpacing:'var(--ls-caption-upper)',textTransform:'uppercase',color:'var(--primary)',marginBottom:8}}>Sesudah</div>
+                  <div style={{fontSize:'var(--fs-display-lg)',fontWeight:500,color:'var(--ink)',lineHeight:1.2}}>OfficeJok<br/>Premium</div>
+                </div>
+              </div>
+              <div style={{position:'absolute',top:0,bottom:0,left:`${pos}%`,width:2,background:'var(--primary)',transform:'translateX(-50%)',pointerEvents:'none'}}>
+                <div style={{position:'absolute',top:'50%',left:'50%',transform:'translate(-50%,-50%)',width:44,height:44,borderRadius:'50%',background:'var(--primary)',display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontSize:18,fontWeight:700}}>⟺</div>
+              </div>
+              <div style={{position:'absolute',top:16,left:16,background:'rgba(0,0,0,.7)',padding:'3px 10px',borderRadius:9999,fontSize:11,fontWeight:700,letterSpacing:'1px',textTransform:'uppercase',color:'var(--muted)',pointerEvents:'none'}}>Sebelum</div>
+              <div style={{position:'absolute',top:16,right:16,background:'rgba(218,41,28,.85)',padding:'3px 10px',borderRadius:9999,fontSize:11,fontWeight:700,letterSpacing:'1px',textTransform:'uppercase',color:'#fff',pointerEvents:'none'}}>Sesudah</div>
+              <input type="range" min={5} max={95} value={pos} onChange={e=>setPos(+e.target.value)} className="ba-s"/>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    // ── MATERIALS ────────────────────────────────────────────────────────────
+    function Materials(){
+      const mats=[
+        {name:'Nappa Leather',desc:'Kulit asli terlembut. Tingkat eksklusivitas tertinggi.',badge:'Eksklusif',hue:20},
+        {name:'PU Leather Premium',desc:'Sintetis grade A. 20+ pilihan warna. Tahan lama.',badge:'Populer',hue:0},
+        {name:'Suede Microfiber',desc:'Sentuhan sporty. Lembut, nyaman, anti-slip.',badge:'Sport',hue:210},
+        {name:'Fabric Artex',desc:'Breathable, dingin dipakai, dan sangat tahan lama.',badge:'Comfort',hue:140},
+        {name:'Carbon Leather',desc:'Motif carbon fiber. Tampilan racing yang eksklusif.',badge:'Racing',hue:0},
+      ];
+      return(
+        <section style={{background:'var(--canvas-elevated)',padding:'var(--space-super) 0',borderTop:'1px solid var(--hairline)'}}>
+          <div className="oj-inner">
+            <FadeIn style={{marginBottom:'var(--space-xl)'}}>
+              <SecLabel>Pilihan Material</SecLabel>
+              <h2 style={{fontSize:'var(--fs-display-xl)',fontWeight:500,letterSpacing:'var(--ls-display-xl)',lineHeight:'var(--lh-display-xl)',color:'var(--ink)',margin:0}}>50+ Material. Tak Terbatas Warna.</h2>
+            </FadeIn>
+            <div className="oj-hscroll">
+              {mats.map((m,i)=>(
+                <div key={i} style={{minWidth:240,padding:'var(--space-md)',border:'1px solid var(--hairline)',background:'var(--canvas)',flexShrink:0}}>
+                  <div style={{width:'100%',height:120,background:`linear-gradient(135deg,hsl(${m.hue},${i===0?30:i===4?5:10}%,${12+i*2}%),hsl(${m.hue},${i===0?20:5}%,${18+i*2}%))`,marginBottom:'var(--space-sm)',border:'1px solid var(--hairline)'}}/>
+                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:8}}>
+                    <div style={{fontSize:'var(--fs-title-sm)',fontWeight:600,color:'var(--ink)'}}>{m.name}</div>
+                    <Badge variant="dark">{m.badge}</Badge>
+                  </div>
+                  <div style={{fontSize:'var(--fs-body-md)',color:'var(--body)',lineHeight:'var(--lh-body)'}}>{m.desc}</div>
+                </div>
+              ))}
+            </div>
+            <FadeIn style={{marginTop:'var(--space-xl)',display:'flex',justifyContent:'center'}}>
+              <Button variant="outline-dark" onClick={()=>location.href='kontak.html'}>Konsultasi Material Gratis</Button>
+            </FadeIn>
+          </div>
+        </section>
+      );
+    }
+
+    // ── HOW TO ORDER ─────────────────────────────────────────────────────────
+    function HowToOrder(){
+      const steps=[
+        {n:'01',t:'Konsultasi',b:'Hubungi kami via WhatsApp atau kunjungi workshop. Ceritakan tipe kendaraan dan preferensi Anda.'},
+        {n:'02',t:'Pengukuran',b:'Tim kami mengukur langsung di tempat untuk memastikan fit sempurna di setiap kontur jok.'},
+        {n:'03',t:'Produksi',b:'Sarung jok diproduksi 3–5 hari kerja dengan material pilihan Anda oleh tangan terampil kami.'},
+        {n:'04',t:'Pemasangan',b:'Dipasang oleh teknisi berpengalaman. Dijamin rapi, kencang, dan tidak ada kerutan.'},
+      ];
+      return(
+        <section style={{background:'var(--canvas)',padding:'var(--space-super) 0',borderTop:'1px solid var(--hairline)'}}>
+          <div className="oj-inner">
+            <FadeIn style={{marginBottom:'var(--space-xl)',textAlign:'center'}}>
+              <SecLabel>Cara Pemesanan</SecLabel>
+              <h2 style={{fontSize:'var(--fs-display-xl)',fontWeight:500,letterSpacing:'var(--ls-display-xl)',lineHeight:'var(--lh-display-xl)',color:'var(--ink)',margin:0}}>Mudah dalam 4 Langkah</h2>
+            </FadeIn>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',border:'1px solid var(--hairline)'}}>
+              {steps.map((s,i)=>(
+                <FadeIn key={i} delay={i*.1}>
+                  <div style={{padding:'var(--space-lg)',borderRight:i<3?'1px solid var(--hairline)':'none',borderTop:'none',position:'relative'}}>
+                    <div style={{fontSize:40,fontWeight:700,color:'var(--primary)',letterSpacing:'-2px',lineHeight:1,marginBottom:'var(--space-sm)'}}>{s.n}</div>
+                    <div style={{fontSize:'var(--fs-title-md)',fontWeight:600,color:'var(--ink)',marginBottom:'var(--space-xs)',letterSpacing:'var(--ls-title-sm)'}}>{s.t}</div>
+                    <div style={{fontSize:'var(--fs-body-md)',color:'var(--body)',lineHeight:'var(--lh-body)'}}>{s.b}</div>
+                  </div>
+                </FadeIn>
+              ))}
+            </div>
+            <FadeIn style={{marginTop:'var(--space-xl)',display:'flex',justifyContent:'center'}}>
+              <Button variant="primary" onClick={()=>location.href='kontak.html'}>Mulai Pesan Sekarang</Button>
+            </FadeIn>
+          </div>
+        </section>
+      );
+    }
+
+    // ── TESTIMONIALS ─────────────────────────────────────────────────────────
+    function Testimonials(){
+      const reviews=[
+        {name:'Ahmad Fauzi',car:'Toyota Avanza 2022',text:'Kualitasnya jauh melebihi ekspektasi saya. Jahitan rapi, materialnya premium banget. Avanza saya jadi terasa seperti mobil mewah. Sangat puas!'},
+        {name:'Rina Pratiwi',car:'BMW X3 2021',text:'Proses konsultasi sangat membantu. Tim OfficeJok profesional dan hasilnya luar biasa. Nappa leather yang dipilih sungguh lembut dan elegan.'},
+        {name:'Hendra Gunawan',car:'Toyota Alphard 2020',text:'Sudah 2 tahun terpasang, kondisi masih sempurna. Garansi benar-benar dipegang. Tidak ada perubahan warna, tidak ada jahitan lepas.'},
+      ];
+      return(
+        <section style={{background:'var(--canvas-elevated)',padding:'var(--space-super) 0',borderTop:'1px solid var(--hairline)'}}>
+          <div className="oj-inner">
+            <FadeIn style={{marginBottom:'var(--space-xl)'}}>
+              <SecLabel>Testimoni</SecLabel>
+              <h2 style={{fontSize:'var(--fs-display-xl)',fontWeight:500,letterSpacing:'var(--ls-display-xl)',lineHeight:'var(--lh-display-xl)',color:'var(--ink)',margin:0}}>Kata Klien Kami</h2>
+            </FadeIn>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',gap:'var(--space-sm)'}}>
+              {reviews.map((r,i)=>(
+                <FadeIn key={i} delay={i*.1}>
+                  <div style={{padding:'var(--space-md)',border:'1px solid var(--hairline)',background:'var(--canvas)',display:'flex',flexDirection:'column',gap:'var(--space-sm)'}}>
+                    <div style={{color:'var(--primary)',fontSize:18,letterSpacing:2}}>★★★★★</div>
+                    <p style={{fontSize:'var(--fs-body-md)',color:'var(--body)',lineHeight:'var(--lh-body)',flex:1,fontStyle:'italic'}}>"{r.text}"</p>
+                    <div style={{display:'flex',alignItems:'center',gap:'var(--space-xs)',paddingTop:'var(--space-sm)',borderTop:'1px solid var(--hairline)'}}>
+                      <div style={{width:40,height:40,borderRadius:'50%',background:'var(--primary)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:16,fontWeight:700,color:'#fff',flexShrink:0}}>{r.name[0]}</div>
+                      <div>
+                        <div style={{fontSize:'var(--fs-title-sm)',fontWeight:600,color:'var(--ink)'}}>{r.name}</div>
+                        <div style={{fontSize:'var(--fs-caption)',color:'var(--muted)'}}>{r.car}</div>
+                      </div>
+                    </div>
+                  </div>
+                </FadeIn>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    // ── FAQ ──────────────────────────────────────────────────────────────────
+    function FAQSection(){
+      const [open,setOpen] = React.useState(null);
+      const faqs=[
+        {q:'Berapa lama proses pengerjaan?',a:'3–5 hari kerja tergantung jenis material dan kompleksitas. Pesanan fleet/korporasi bisa lebih lama tergantung volume.'},
+        {q:'Apakah bisa memilih warna sendiri?',a:'Ya! Kami memiliki 20+ pilihan warna untuk PU Leather dan berbagai pilihan untuk material lainnya. Tim kami akan membantu Anda memilih yang paling sesuai.'},
+        {q:'Material apa saja yang tersedia?',a:'Kami menyediakan Nappa Leather, PU Leather Premium, Suede Microfiber, Fabric Artex, dan Carbon Leather. Masing-masing tersedia dalam beberapa warna pilihan.'},
+        {q:'Apakah ada garansi produk?',a:'Ya, semua produk OfficeJok dilindungi garansi resmi 5 tahun untuk jahitan dan material. Jika ada kerusakan dalam periode garansi, kami perbaiki atau ganti tanpa biaya tambahan.'},
+        {q:'Apakah bisa kirim ke luar kota?',a:'Ya, kami melayani pengiriman ke seluruh Indonesia. Untuk pemasangan di luar Jabodetabek, kami bekerja sama dengan mitra instalasi terpercaya di berbagai kota.'},
+      ];
+      return(
+        <section style={{background:'var(--canvas)',padding:'var(--space-super) 0',borderTop:'1px solid var(--hairline)'}}>
+          <div className="oj-inner">
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:'var(--space-xxl)',alignItems:'start'}}>
+              <FadeIn>
+                <SecLabel>FAQ</SecLabel>
+                <h2 style={{fontSize:'var(--fs-display-xl)',fontWeight:500,letterSpacing:'var(--ls-display-xl)',lineHeight:'var(--lh-display-xl)',color:'var(--ink)',margin:'0 0 var(--space-md)'}}>Pertanyaan yang Sering Ditanyakan</h2>
+                <p style={{fontSize:'var(--fs-body-md)',color:'var(--body)',lineHeight:'var(--lh-body)',marginBottom:'var(--space-lg)'}}>Tidak menemukan jawaban? Hubungi kami langsung.</p>
+                <Button variant="outline-dark" onClick={()=>location.href='faq.html'}>Lihat Semua FAQ</Button>
+              </FadeIn>
+              <div>
+                {faqs.map((f,i)=>(
+                  <div key={i} style={{borderBottom:'1px solid var(--hairline)'}}>
+                    <button onClick={()=>setOpen(open===i?null:i)} style={{width:'100%',background:'none',border:'none',padding:'var(--space-md) 0',display:'flex',justifyContent:'space-between',alignItems:'center',cursor:'pointer',gap:'var(--space-sm)',textAlign:'left'}}>
+                      <span style={{fontSize:'var(--fs-title-sm)',fontWeight:600,color:'var(--ink)',lineHeight:'var(--lh-title-sm)'}}>{f.q}</span>
+                      <span style={{color:'var(--primary)',fontSize:22,flexShrink:0,transition:'transform .2s',display:'inline-block',transform:open===i?'rotate(45deg)':'none'}}>+</span>
+                    </button>
+                    {open===i&&<div style={{paddingBottom:'var(--space-md)',fontSize:'var(--fs-body-md)',color:'var(--body)',lineHeight:'var(--lh-body)'}}>{f.a}</div>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    // ── APP ──────────────────────────────────────────────────────────────────
+    function App(){
+      return(
+        <div style={{background:'var(--canvas)',minHeight:'100vh',fontFamily:'var(--font-sans)'}}>
+          <SiteNav cur="index.html" transparent={true}/>
+          <Hero/>
+          <FeaturedProducts/>
+          <WhyCustom/>
+          <BeforeAfter/>
+          <Materials/>
+          <HowToOrder/>
+          <Testimonials/>
+          <FAQSection/>
+          <LiveryBand headline="Material Premium. Garansi Nyata. Hasil Sempurna." subhead="Lebih dari 500 kendaraan telah kami transformasi dengan sarung jok custom berkualitas tinggi."/>
+          <CTABand headline="Wujudkan Sarung Jok Impian Kendaraan Anda Hari Ini" ctaLabel="Minta Penawaran Gratis" onCta={()=>location.href='kontak.html'}/>
+          <SiteFooter/>
+          <WAFAB/>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+  </script>
+</body>
+</html>

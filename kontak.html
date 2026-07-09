@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kontak — OfficeJok</title>
+  <link rel="stylesheet" href="_ds/officejok-design-system-a3238d4b-129b-4725-8c81-c27871bb7f5f/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/officejok-design-system-a3238d4b-129b-4725-8c81-c27871bb7f5f/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/officejok-design-system-a3238d4b-129b-4725-8c81-c27871bb7f5f/tokens/spacing.css">
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script src="_ds/officejok-design-system-a3238d4b-129b-4725-8c81-c27871bb7f5f/_ds_bundle.js"></script>
+  <script src="cart-utils.js"></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{background:var(--canvas);color:var(--ink);font-family:var(--font-sans);overflow-x:hidden}
+    a{color:inherit;text-decoration:none}
+    .oj-inner{max-width:1280px;margin:0 auto;padding:0 var(--space-xl)}
+    .oj-nl{transition:color .15s}.oj-nl:hover{color:var(--primary)!important}
+    .oj-input{width:100%;height:48px;padding:0 var(--space-xs);background:var(--canvas);border:1px solid var(--hairline);color:var(--ink);font-family:var(--font-sans);font-size:var(--fs-body-md);outline:none;border-radius:var(--rounded-sm);box-sizing:border-box;transition:border-color .15s}
+    .oj-input:focus{border-color:var(--primary)}
+    .oj-textarea{width:100%;padding:var(--space-xs);background:var(--canvas);border:1px solid var(--hairline);color:var(--ink);font-family:var(--font-sans);font-size:var(--fs-body-md);outline:none;border-radius:var(--rounded-sm);box-sizing:border-box;resize:vertical;min-height:140px;line-height:var(--lh-body);transition:border-color .15s}
+    .oj-textarea:focus{border-color:var(--primary)}
+    .oj-input::placeholder,.oj-textarea::placeholder{color:var(--muted)}
+    @media(max-width:768px){.oj-inner{padding:0 var(--space-sm)}}
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const DS = window.OfficeJokDesignSystem_a3238d;
+    const { Button, Badge, CTABand, LiveryBand } = DS;
+
+    const NAV = [
+      {l:'Produk',h:'produk.html'},
+      {l:'Layanan',h:'layanan.html'},
+      {l:'Portfolio',h:'portfolio.html'},
+      {l:'Tentang Kami',h:'tentang-kami.html'},
+      {l:'FAQ',h:'faq.html'},
+      {l:'Kontak',h:'kontak.html'},
+    ];
+
+    function SearchBar(){
+      const [q,setQ]=React.useState(()=>{try{return new URLSearchParams(location.search).get('q')||'';}catch{return '';}});
+      const sub=(e)=>{e.preventDefault();if(q.trim())location.href=`produk.html?q=${encodeURIComponent(q.trim())}`;};      
+      return(
+        <form onSubmit={sub} className="ojsb" style={{display:'flex',alignItems:'center',background:'var(--canvas-elevated)',border:'1px solid var(--hairline)',height:36,maxWidth:240,flex:'0 1 240px'}}>
+          <button type="submit" style={{background:'none',border:'none',cursor:'pointer',padding:'0 10px',display:'flex',alignItems:'center',color:'var(--muted)',flexShrink:0}}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          </button>
+          <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Cari produk..." style={{flex:1,height:'100%',background:'none',border:'none',outline:'none',color:'var(--ink)',fontFamily:'var(--font-sans)',fontSize:12,minWidth:0,padding:'0 8px 0 0'}}/>
+        </form>
+      );
+    }
+
+    function UserBtn(){
+      const [open,setOpen]=React.useState(false);
+      const ref=React.useRef(null);
+      React.useEffect(()=>{
+        if(!open)return;
+        const h=(e)=>{if(ref.current&&!ref.current.contains(e.target))setOpen(false);};
+        document.addEventListener('mousedown',h);
+        return()=>document.removeEventListener('mousedown',h);
+      },[open]);
+      return(
+        <div ref={ref} style={{position:'relative',flexShrink:0}}>
+          <button onClick={()=>setOpen(o=>!o)} style={{width:40,height:40,background:'none',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',color:open?'var(--primary)':'var(--ink)'}}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </button>
+          {open&&(
+            <div style={{position:'absolute',top:'calc(100% + 12px)',right:0,width:280,background:'var(--canvas-elevated)',border:'1px solid var(--hairline)',padding:'var(--space-md)',zIndex:150,boxShadow:'0 8px 32px rgba(0,0,0,0.5)'}}>
+              <div style={{fontSize:'var(--fs-display-md)',fontWeight:500,color:'var(--ink)',letterSpacing:'var(--ls-display-md)',marginBottom:'var(--space-xxs)'}}>Selamat Datang</div>
+              <div style={{fontSize:'var(--fs-body-sm)',color:'var(--body)',marginBottom:'var(--space-md)'}}>Kelola Keranjang &amp; Pesanan Anda</div>
+              <div style={{height:1,background:'var(--hairline)',marginBottom:'var(--space-md)'}}/>
+              <div style={{display:'flex',gap:'var(--space-xs)',marginBottom:'var(--space-sm)'}}>
+                <button style={{flex:1,height:44,background:'var(--primary)',color:'#fff',border:'none',fontFamily:'var(--font-sans)',fontSize:'var(--fs-button)',fontWeight:700,letterSpacing:'var(--ls-button)',textTransform:'uppercase',cursor:'pointer'}}>Masuk</button>
+                <button style={{flex:1,height:44,background:'transparent',color:'var(--ink)',border:'1px solid var(--hairline)',fontFamily:'var(--font-sans)',fontSize:'var(--fs-button)',fontWeight:700,letterSpacing:'var(--ls-button)',textTransform:'uppercase',cursor:'pointer'}}>Daftar</button>
+              </div>
+              <a href="kontak.html" style={{fontSize:10,fontWeight:600,letterSpacing:'1px',textTransform:'uppercase',color:'var(--muted)'}}>Hubungi Kami</a>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function CartBtn(){
+      const [cnt,setCnt]=React.useState(()=>{try{const c=JSON.parse(localStorage.getItem('oj_cart')||'[]');return c.reduce((a,i)=>a+(i.qty||1),0);}catch{return 0;}});
+      React.useEffect(()=>{const h=()=>{try{const c=JSON.parse(localStorage.getItem('oj_cart')||'[]');setCnt(c.reduce((a,i)=>a+(i.qty||1),0));}catch{}};window.addEventListener('ojcart',h);return()=>window.removeEventListener('ojcart',h);},[]);
+      return(
+        <a href="keranjang.html" style={{position:'relative',display:'inline-flex',alignItems:'center',justifyContent:'center',width:40,height:40,color:'var(--ink)',flexShrink:0}}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+          {cnt>0&&<span style={{position:'absolute',top:2,right:2,minWidth:16,height:16,borderRadius:9999,background:'var(--primary)',color:'#fff',fontSize:9,fontWeight:700,display:'flex',alignItems:'center',justifyContent:'center',padding:'0 3px'}}>{cnt>9?'9+':cnt}</span>}
+        </a>
+      );
+    }
+
+    function SiteNav({cur=''}){
+      const [op,setOp] = React.useState(false);
+      return(<>
+        <nav style={{position:'fixed',top:0,left:0,right:0,zIndex:100,height:64,display:'flex',alignItems:'center',padding:'0 var(--space-xl)',boxSizing:'border-box',fontFamily:'var(--font-sans)',background:'var(--canvas)',borderBottom:'1px solid var(--hairline)'}}>
+          <a href="index.html" style={{fontWeight:700,fontSize:13,letterSpacing:'2.5px',textTransform:'uppercase',color:'var(--primary)',flexShrink:0}}>OfficeJok</a>
+          <div className="ojdl" style={{display:'flex',gap:'var(--space-md)',flex:1,justifyContent:'center'}}>
+            {NAV.map(n=><a key={n.h} href={n.h} className="oj-nl" style={{fontSize:'var(--fs-nav)',fontWeight:600,letterSpacing:'var(--ls-nav)',textTransform:'uppercase',color:cur===n.h?'var(--primary)':'var(--ink)'}}>{n.l}</a>)}
+          </div>
+          <div style={{display:'flex',gap:4,alignItems:'center',flexShrink:0}}>
+            <SearchBar/>
+            <CartBtn/>
+            <UserBtn/>
+            <button onClick={()=>setOp(true)} className="ojhb" style={{background:'none',border:'none',color:'var(--ink)',fontSize:22,cursor:'pointer',padding:4,lineHeight:1}}>☰</button>
+          </div>
+        </nav>
+        {op&&<div style={{position:'fixed',inset:0,zIndex:200,background:'var(--canvas)',display:'flex',flexDirection:'column',padding:'var(--space-xl)',fontFamily:'var(--font-sans)'}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'var(--space-xl)'}}>
+            <span style={{fontWeight:700,fontSize:13,letterSpacing:'2.5px',textTransform:'uppercase',color:'var(--primary)'}}>OfficeJok</span>
+            <button onClick={()=>setOp(false)} style={{background:'none',border:'none',color:'var(--ink)',fontSize:24,cursor:'pointer'}}>✕</button>
+          </div>
+          {[{l:'Beranda',h:'index.html'},...NAV,{l:'Keranjang',h:'keranjang.html'}].map(n=><a key={n.h} href={n.h} style={{fontSize:'var(--fs-display-md)',fontWeight:500,color:'var(--ink)',padding:'var(--space-sm) 0',borderBottom:'1px solid var(--hairline)',display:'block'}}>{n.l}</a>)}
+          <a href="https://wa.me/6281234567890" style={{marginTop:'var(--space-xl)',height:48,background:'var(--primary)',color:'#fff',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:700,fontSize:'var(--fs-button)',letterSpacing:'var(--ls-button)',textTransform:'uppercase'}}>Hubungi via WhatsApp</a>
+        </div>}
+        <style>{`@media(max-width:900px){.ojdl,.ojsb{display:none!important}}@media(min-width:901px){.ojhb{display:none!important}}`}</style>
+      </>);
+    }
+
+    function SiteFooter(){
+      const {Footer} = window.OfficeJokDesignSystem_a3238d;
+      return React.createElement(Footer,{brandName:'OfficeJok',columns:[
+        {heading:'Produk',links:['Kulit Premium','Sport Edition','Fabric Comfort','Full Custom']},
+        {heading:'Layanan',links:['Pembuatan Custom','Jasa Pemasangan','Konsultasi Material','Perbaikan Jok']},
+        {heading:'Informasi',links:['Tentang Kami','Portfolio','FAQ','Garansi Produk']},
+        {heading:'Kontak',links:['0812-3456-7890','info@officejok.id','Senin–Sabtu 08–17 WIB']},
+        {heading:'Ikuti Kami',links:['Instagram','TikTok','YouTube','Facebook']},
+      ]});
+    }
+
+    function WAFAB(){
+      return(<a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" style={{position:'fixed',bottom:28,right:28,zIndex:90,width:56,height:56,borderRadius:'50%',background:'#25D366',display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 4px 20px rgba(0,0,0,0.4)'}}>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      </a>);
+    }
+
+    function FadeIn({children,style,delay=0}){
+      const ref=React.useRef(null);
+      React.useEffect(()=>{
+        const el=ref.current;if(!el)return;
+        Object.assign(el.style,{opacity:0,transform:'translateY(28px)',transition:`opacity .65s ${delay}s ease,transform .65s ${delay}s ease`});
+        const obs=new IntersectionObserver(([e])=>{if(e.isIntersecting){el.style.opacity=1;el.style.transform='none';obs.disconnect();}},{threshold:.08});
+        obs.observe(el);return()=>obs.disconnect();
+      },[]);
+      return <div ref={ref} style={style}>{children}</div>;
+    }
+
+    function ContactForm(){
+      const [form,setForm] = React.useState({name:'',phone:'',car:'',service:'',message:''});
+      const [sent,setSent] = React.useState(false);
+      const up = (k,v) => setForm(f=>({...f,[k]:v}));
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        const msg = `Halo OfficeJok!\n\nNama: ${form.name}\nNo. HP: ${form.phone}\nKendaraan: ${form.car}\nLayanan: ${form.service||'Sarung Jok Custom'}\n\nPesan:\n${form.message||'Saya ingin konsultasi tentang sarung jok custom.'}\n\nTerima kasih!`;
+        window.open(`https://wa.me/6281234567890?text=${encodeURIComponent(msg)}`,'_blank');
+        setSent(true);
+      };
+
+      const labelStyle = {fontSize:'var(--fs-caption-upper)',fontWeight:600,letterSpacing:'var(--ls-caption-upper)',textTransform:'uppercase',color:'var(--muted)',marginBottom:8,display:'block'};
+      const fieldStyle = {display:'flex',flexDirection:'column',marginBottom:'var(--space-sm)'};
+
+      if(sent) return(
+        <div style={{padding:'var(--space-xxl)',border:'1px solid var(--hairline)',background:'var(--canvas-elevated)',textAlign:'center'}}>
+          <div style={{fontSize:48,marginBottom:'var(--space-sm)'}}>✓</div>
+          <h3 style={{fontSize:'var(--fs-display-md)',fontWeight:500,color:'var(--ink)',marginBottom:'var(--space-xs)'}}>Pesan Terkirim!</h3>
+          <p style={{fontSize:'var(--fs-body-md)',color:'var(--body)',lineHeight:'var(--lh-body)',marginBottom:'var(--space-lg)'}}>WhatsApp sudah terbuka. Tim kami akan membalas dalam 1×24 jam kerja.</p>
+          <button onClick={()=>setSent(false)} style={{fontSize:11,fontWeight:700,letterSpacing:'1.4px',textTransform:'uppercase',height:40,padding:'0 20px',background:'transparent',color:'var(--ink)',border:'1px solid var(--hairline)',cursor:'pointer',fontFamily:'var(--font-sans)'}}>Kirim Pesan Lain</button>
+        </div>
+      );
+
+      return(
+        <form onSubmit={handleSubmit} style={{border:'1px solid var(--hairline)',background:'var(--canvas-elevated)',padding:'var(--space-xl)'}}>
+          <div style={{fontSize:'var(--fs-display-md)',fontWeight:500,color:'var(--ink)',marginBottom:'var(--space-lg)',letterSpacing:'var(--ls-display-md)'}}>Kirim Pesan</div>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:'var(--space-sm)'}}>
+            <div style={fieldStyle}>
+              <label style={labelStyle}>Nama Lengkap *</label>
+              <input className="oj-input" required placeholder="Nama lengkap Anda" value={form.name} onChange={e=>up('name',e.target.value)}/>
+            </div>
+            <div style={fieldStyle}>
+              <label style={labelStyle}>No. WhatsApp *</label>
+              <input className="oj-input" required type="tel" placeholder="08xx-xxxx-xxxx" value={form.phone} onChange={e=>up('phone',e.target.value)}/>
+            </div>
+          </div>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:'var(--space-sm)'}}>
+            <div style={fieldStyle}>
+              <label style={labelStyle}>Tipe Kendaraan *</label>
+              <input className="oj-input" required placeholder="Contoh: Toyota Avanza 2022" value={form.car} onChange={e=>up('car',e.target.value)}/>
+            </div>
+            <div style={fieldStyle}>
+              <label style={labelStyle}>Layanan yang Dibutuhkan</label>
+              <select className="oj-input" value={form.service} onChange={e=>up('service',e.target.value)} style={{cursor:'pointer',appearance:'none'}}>
+                <option value="">Sarung Jok Custom</option>
+                <option value="Konsultasi Material">Konsultasi Material</option>
+                <option value="Perbaikan Jok">Perbaikan Jok</option>
+                <option value="Penggantian Total">Penggantian Total</option>
+                <option value="Fleet/Korporasi">Fleet / Korporasi</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+          </div>
+          <div style={fieldStyle}>
+            <label style={labelStyle}>Pesan / Pertanyaan</label>
+            <textarea className="oj-textarea" placeholder="Ceritakan kebutuhan Anda — material, warna, atau pertanyaan lainnya..." value={form.message} onChange={e=>up('message',e.target.value)}/>
+          </div>
+          <button type="submit" style={{width:'100%',height:48,background:'var(--primary)',color:'#fff',border:'none',fontFamily:'var(--font-sans)',fontSize:'var(--fs-button)',fontWeight:700,letterSpacing:'var(--ls-button)',textTransform:'uppercase',cursor:'pointer',marginTop:'var(--space-xs)'}}>
+            Kirim via WhatsApp →
+          </button>
+          <p style={{fontSize:'var(--fs-caption)',color:'var(--muted)',marginTop:'var(--space-xs)',textAlign:'center'}}>Akan membuka WhatsApp dengan pesan yang sudah terisi.</p>
+        </form>
+      );
+    }
+
+    function ContactInfo(){
+      const items=[
+        {label:'Telepon / WhatsApp',val:'0812-3456-7890',sub:'Senin–Sabtu, 08.00–17.00 WIB'},
+        {label:'Email',val:'info@officejok.id',sub:'Balasan dalam 1×24 jam kerja'},
+        {label:'Workshop',val:'Jl. Otomotif Raya No. 88',sub:'Jakarta Selatan 12430'},
+        {label:'Jam Operasional',val:'Senin – Sabtu',sub:'08.00 – 17.00 WIB'},
+      ];
+      return(
+        <div>
+          <div style={{fontSize:'var(--fs-display-md)',fontWeight:500,color:'var(--ink)',marginBottom:'var(--space-lg)',letterSpacing:'var(--ls-display-md)'}}>Informasi Kontak</div>
+          <div style={{display:'flex',flexDirection:'column',gap:'var(--space-sm)'}}>
+            {items.map((item,i)=>(
+              <div key={i} style={{padding:'var(--space-md)',border:'1px solid var(--hairline)',background:'var(--canvas-elevated)'}}>
+                <div style={{fontSize:'var(--fs-caption-upper)',fontWeight:600,letterSpacing:'var(--ls-caption-upper)',textTransform:'uppercase',color:'var(--muted)',marginBottom:6}}>{item.label}</div>
+                <div style={{fontSize:'var(--fs-title-md)',fontWeight:600,color:'var(--ink)',marginBottom:2}}>{item.val}</div>
+                <div style={{fontSize:'var(--fs-body-sm)',color:'var(--body)'}}>{item.sub}</div>
+              </div>
+            ))}
+          </div>
+          {/* Social Media */}
+          <div style={{marginTop:'var(--space-md)',padding:'var(--space-md)',border:'1px solid var(--hairline)',background:'var(--canvas-elevated)'}}>
+            <div style={{fontSize:'var(--fs-caption-upper)',fontWeight:600,letterSpacing:'var(--ls-caption-upper)',textTransform:'uppercase',color:'var(--muted)',marginBottom:'var(--space-sm)'}}>Ikuti Kami</div>
+            <div style={{display:'flex',gap:'var(--space-xs)',flexWrap:'wrap'}}>
+              {['Instagram','TikTok','YouTube','Facebook'].map(s=>(
+                <a key={s} href="#" style={{fontSize:11,fontWeight:700,letterSpacing:'1.2px',textTransform:'uppercase',height:36,padding:'0 14px',border:'1px solid var(--hairline)',color:'var(--body)',display:'inline-flex',alignItems:'center',transition:'all .15s',fontFamily:'var(--font-sans)'}}>{s}</a>
+              ))}
+            </div>
+          </div>
+          {/* Map placeholder */}
+          <div style={{marginTop:'var(--space-md)',border:'1px solid var(--hairline)',overflow:'hidden',aspectRatio:'16/9',background:'var(--canvas-elevated)',display:'flex',alignItems:'center',justifyContent:'center',position:'relative'}}>
+            <div style={{position:'absolute',inset:0,backgroundImage:'linear-gradient(rgba(48,48,48,.5) 1px,transparent 1px),linear-gradient(90deg,rgba(48,48,48,.5) 1px,transparent 1px)',backgroundSize:'40px 40px'}}/>
+            <div style={{position:'relative',textAlign:'center'}}>
+              <div style={{fontSize:32,marginBottom:8,color:'var(--primary)'}}>⊕</div>
+              <div style={{fontSize:'var(--fs-title-sm)',fontWeight:600,color:'var(--ink)',marginBottom:4}}>Workshop OfficeJok</div>
+              <div style={{fontSize:'var(--fs-body-sm)',color:'var(--body)'}}>Jl. Otomotif Raya No. 88, Jakarta Selatan</div>
+              <a href="https://maps.google.com" target="_blank" style={{marginTop:'var(--space-sm)',fontSize:11,fontWeight:700,letterSpacing:'1.2px',textTransform:'uppercase',height:36,padding:'0 14px',background:'var(--primary)',color:'#fff',display:'inline-flex',alignItems:'center',fontFamily:'var(--font-sans)'}}>Buka di Maps</a>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function App(){
+      return(
+        <div style={{background:'var(--canvas)',minHeight:'100vh',fontFamily:'var(--font-sans)'}}>
+          <SiteNav cur="kontak.html"/>
+          {/* Header */}
+          <section style={{paddingTop:'calc(64px + var(--space-xxl))',paddingBottom:'var(--space-xxl)',background:'var(--canvas)',borderBottom:'1px solid var(--hairline)'}}>
+            <div className="oj-inner">
+              <div style={{fontSize:'var(--fs-caption-upper)',fontWeight:600,letterSpacing:'var(--ls-caption-upper)',textTransform:'uppercase',color:'var(--muted)',marginBottom:'var(--space-xs)'}}>Kontak</div>
+              <h1 style={{fontSize:'clamp(32px,4.5vw,56px)',fontWeight:500,letterSpacing:'var(--ls-display-xl)',lineHeight:'var(--lh-display-xl)',color:'var(--ink)',marginBottom:'var(--space-sm)'}}>Hubungi Kami</h1>
+              <p style={{fontSize:'var(--fs-body-md)',color:'var(--body)',lineHeight:'var(--lh-body)',maxWidth:520}}>Kami siap membantu Anda menemukan sarung jok yang tepat. Konsultasi gratis, tanpa syarat.</p>
+            </div>
+          </section>
+          {/* Quick CTA strip */}
+          <section style={{background:'var(--canvas-elevated)',borderBottom:'1px solid var(--hairline)'}}>
+            <div className="oj-inner" style={{padding:'var(--space-md) var(--space-xl)',display:'flex',gap:'var(--space-sm)',flexWrap:'wrap',alignItems:'center'}}>
+              <span style={{fontSize:'var(--fs-body-md)',color:'var(--body)'}}>Respon cepat:</span>
+              <a href="https://wa.me/6281234567890" target="_blank" style={{fontSize:11,fontWeight:700,letterSpacing:'1.4px',textTransform:'uppercase',height:40,padding:'0 20px',background:'#25D366',color:'#fff',display:'inline-flex',alignItems:'center',gap:8,fontFamily:'var(--font-sans)'}}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                Chat WhatsApp
+              </a>
+              <a href="tel:+6281234567890" style={{fontSize:11,fontWeight:700,letterSpacing:'1.4px',textTransform:'uppercase',height:40,padding:'0 20px',background:'transparent',color:'var(--ink)',border:'1px solid var(--hairline)',display:'inline-flex',alignItems:'center',fontFamily:'var(--font-sans)'}}>Telepon Langsung</a>
+            </div>
+          </section>
+          {/* Main contact section */}
+          <section style={{padding:'var(--space-super) 0',background:'var(--canvas)'}}>
+            <div className="oj-inner">
+              <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(320px,1fr))',gap:'var(--space-xxl)',alignItems:'start'}}>
+                <FadeIn><ContactForm/></FadeIn>
+                <FadeIn delay={.15}><ContactInfo/></FadeIn>
+              </div>
+            </div>
+          </section>
+          <LiveryBand headline="Garansi 5 Tahun. Kualitas Tanpa Kompromi." subhead="Konsultasi gratis, tanpa tekanan. Kami di sini untuk membantu Anda membuat keputusan terbaik."/>
+          <SiteFooter/>
+          <WAFAB/>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+  </script>
+</body>
+</html>

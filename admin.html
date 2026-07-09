@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — OfficeJok</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html,body,#root{height:100%}
+    body{font-family:'Inter',system-ui,sans-serif;background:#f1f3f5;color:#111827;overflow:hidden}
+    ::-webkit-scrollbar{width:5px;height:5px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:3px}
+    a{color:inherit;text-decoration:none}
+    button,input,select,textarea{font-family:'Inter',system-ui,sans-serif}
+    input:focus,select:focus,textarea:focus{outline:2px solid rgba(218,41,28,.3);outline-offset:0}
+    @keyframes slideInR{from{transform:translateX(100%)}to{transform:translateX(0)}}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes slideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .kcard{cursor:grab;transition:box-shadow .15s,opacity .15s}
+    .kcard:hover{box-shadow:0 4px 16px rgba(0,0,0,.13)!important}
+    .kcard:active{cursor:grabbing}
+    .kcol-over{background:rgba(218,41,28,.04)!important;border-color:#da291c!important}
+    @media print{#admin-shell{display:none!important}#print-area{display:block!important;padding:40px}}
+    #print-area{display:none}
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <div id="print-area"></div>
+  <script type="text/babel">
+  const P='#da291c';
+  const fmt=n=>'Rp '+n.toLocaleString('id-ID');
+  const fmtD=d=>new Date(d).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+
+  const ST={
+    baru:      {l:'Pesanan Baru', c:'#2563eb',bg:'#dbeafe'},
+    produksi:  {l:'Produksi',     c:'#d97706',bg:'#fef3c7'},
+    siap_kirim:{l:'Siap Dikirim', c:'#7c3aed',bg:'#ede9fe'},
+    selesai:   {l:'Selesai',      c:'#16a34a',bg:'#dcfce7'},
+  };
+
+  const ORDERS=[
+    {id:'OJ-1085',nama:'Budi Santoso',   wa:'081234567890',email:'budi@gmail.com',  mobil:'Toyota Avanza/Veloz',  config:'Avanza 7-Seater (3 Baris)', material:'PU Leather',       warna:'Hitam',      subtotal:1500000,ongkir:24000, total:1524000,status:'baru',      kurir:'JNE REG',      alamat:'Jl. Melati No.15, RT 3/5',       kota:'Bekasi, Jawa Barat 17123',              tgl:'2026-07-08',resi:''},
+    {id:'OJ-1084',nama:'Siti Rahayu',    wa:'082345678901',email:'siti@gmail.com',  mobil:'Honda HR-V',           config:'5-Seater (2 Baris)',         material:'Suede Microfiber', warna:'Abu-abu',    subtotal:1500000,ongkir:22000, total:1522000,status:'baru',      kurir:'J&T EZ',       alamat:'Jl. Mawar Indah No.7',           kota:'Depok, Jawa Barat 16432',               tgl:'2026-07-07',resi:''},
+    {id:'OJ-1083',nama:'Ahmad Fauzi',    wa:'083456789012',email:'ahmad@gmail.com', mobil:'Mitsubishi Pajero',    config:'7-Seater (3 Baris)',         material:'Carbon Leather',   warna:'Hitam-Merah',subtotal:1800000,ongkir:35000, total:1835000,status:'baru',      kurir:'SiCepat BEST', alamat:'Jl. Puri Anggrek Blok B2 No.5', kota:'Tangerang Selatan, Banten 15331',       tgl:'2026-07-07',resi:''},
+    {id:'OJ-1082',nama:'Dewi Kartika',   wa:'084567890123',email:'dewi@gmail.com',  mobil:'Toyota Innova',        config:'7-Seater',                  material:'Nappa Leather',    warna:'Coklat',     subtotal:2400000,ongkir:24000, total:2424000,status:'produksi',   kurir:'JNE REG',      alamat:'Jl. Bougenville No.22',          kota:'Bandung, Jawa Barat 40132',             tgl:'2026-07-06',resi:''},
+    {id:'OJ-1081',nama:'Rudi Hermawan',  wa:'085678901234',email:'rudi@gmail.com',  mobil:'BMW 3 Series',         config:'5-Seater (2 Baris)',         material:'Nappa Leather',    warna:'Putih',      subtotal:3200000,ongkir:35000, total:3235000,status:'produksi',   kurir:'SiCepat BEST', alamat:'Perumahan Graha Raya No.14',     kota:'Tangerang, Banten 15226',               tgl:'2026-07-05',resi:''},
+    {id:'OJ-1080',nama:'Lia Puspita',    wa:'086789012345',email:'lia@gmail.com',   mobil:'Daihatsu Terios/Xenia',config:'Terios 7-Seater (3 Baris)',  material:'Fabric Artex',     warna:'Navy',       subtotal:1250000,ongkir:22000, total:1272000,status:'produksi',   kurir:'J&T EZ',       alamat:'Jl. Cendana No.8',               kota:'Bogor, Jawa Barat 16152',               tgl:'2026-07-04',resi:''},
+    {id:'OJ-1079',nama:'Hendra Wijaya',  wa:'087890123456',email:'hendra@gmail.com',mobil:'Toyota Fortuner/Rush', config:'Rush 5-Seater (2 Baris)',    material:'PU Leather',       warna:'Hitam',      subtotal:1600000,ongkir:19000, total:1619000,status:'siap_kirim', kurir:'TIKI ECO',     alamat:'Jl. Gatot Subroto No.45',        kota:'Semarang, Jawa Tengah 50134',           tgl:'2026-07-03',resi:''},
+    {id:'OJ-1078',nama:'Maya Indira',    wa:'088901234567',email:'maya@gmail.com',  mobil:'Honda Jazz',           config:'5-Seater (2 Baris)',         material:'Fabric Artex',     warna:'Biru',       subtotal:950000, ongkir:24000, total:974000, status:'siap_kirim', kurir:'JNE REG',      alamat:'Jl. Pahlawan No.3',              kota:'Yogyakarta, DI Yogyakarta 55224',       tgl:'2026-07-02',resi:''},
+    {id:'OJ-1077',nama:'Fajar Nugroho',  wa:'089012345678',email:'fajar@gmail.com', mobil:'Mercedes GLC',         config:'5-Seater (2 Baris)',         material:'Nappa Leather',    warna:'Cream',      subtotal:3800000,ongkir:35000, total:3835000,status:'siap_kirim', kurir:'SiCepat BEST', alamat:'Jl. Sudirman No.99',             kota:'Surabaya, Jawa Timur 60271',            tgl:'2026-07-01',resi:''},
+    {id:'OJ-1076',nama:'Nisa Amalia',    wa:'081123456789',email:'nisa@gmail.com',  mobil:'Honda CR-V',           config:'5-Seater (2 Baris)',         material:'Suede Microfiber', warna:'Abu-abu',    subtotal:1500000,ongkir:22000, total:1522000,status:'selesai',    kurir:'J&T EZ',       alamat:'Jl. Diponegoro No.12',           kota:'Malang, Jawa Timur 65112',              tgl:'2026-06-30',resi:'JT123456789ID'},
+    {id:'OJ-1075',nama:'Bagas Prasetyo', wa:'082234567890',email:'bagas@gmail.com', mobil:'Toyota Alphard',       config:'7-Seater',                  material:'Nappa Leather',    warna:'Hitam',      subtotal:4500000,ongkir:35000, total:4535000,status:'selesai',    kurir:'SiCepat BEST', alamat:'Jl. Kembang Setaman No.5',       kota:'Jakarta Selatan, DKI Jakarta 12310',    tgl:'2026-06-28',resi:'SP987654321ID'},
+    {id:'OJ-1074',nama:'Citra Dewi',     wa:'083345678901',email:'citra@gmail.com', mobil:'Mitsubishi Xpander',   config:'7-Seater (3 Baris)',         material:'Carbon Leather',   warna:'Hitam',      subtotal:1800000,ongkir:24000, total:1824000,status:'selesai',    kurir:'JNE REG',      alamat:'Jl. Anggrek Hijau No.7',         kota:'Makassar, Sulawesi Selatan 90111',      tgl:'2026-06-25',resi:'JN567891234ID'},
+  ];
+
+  const CHART=[{w:'10 Jun',v:18500000},{w:'17 Jun',v:22300000},{w:'24 Jun',v:19800000},{w:'1 Jul',v:28500000},{w:'8 Jul',v:10400000}];
+  const NOTIFS_INIT=[
+    {id:1,msg:'Pesanan baru #OJ-1085 dari Budi Santoso',t:'5 menit lalu',read:false},
+    {id:2,msg:'Pembayaran dikonfirmasi #OJ-1084 — Rp 1.522.000',t:'12 menit lalu',read:false},
+    {id:3,msg:'Pesanan #OJ-1083 menunggu produksi',t:'28 menit lalu',read:true},
+  ];
+
+  // ── Atoms ──
+  const SBadge=({s})=>{const c=ST[s];return <span style={{padding:'2px 10px',borderRadius:9999,fontSize:11,fontWeight:700,background:c.bg,color:c.c,whiteSpace:'nowrap'}}>{c.l}</span>;};
+  const Av=({name,sz=32})=><div style={{width:sz,height:sz,borderRadius:'50%',background:P,display:'flex',alignItems:'center',justifyContent:'center',fontSize:sz*.38,fontWeight:700,color:'#fff',flexShrink:0,textTransform:'uppercase'}}>{name[0]}</div>;
+  const Card=({ch,s={}})=><div style={{background:'#fff',borderRadius:8,border:'1px solid #e5e7eb',padding:20,...s}}>{ch}</div>;
+
+  // ── Login ──
+  function Login({onLogin}){
+    const [u,su]=React.useState('');const [p,sp]=React.useState('');const [err,se]=React.useState('');
+    const sub=e=>{e.preventDefault();u==='admin'&&p==='officejok2026'?onLogin():se('Username atau password salah.');};
+    const inp={width:'100%',height:44,padding:'0 12px',border:'1px solid #d1d5db',borderRadius:6,fontSize:14,background:'#fff',boxSizing:'border-box'};
+    const lbl={fontSize:11,fontWeight:700,color:'#6b7280',display:'block',marginBottom:6,letterSpacing:'.5px',textTransform:'uppercase'};
+    return(<div style={{minHeight:'100vh',background:'#f1f3f5',display:'flex',alignItems:'center',justifyContent:'center'}}>
+      <div style={{width:380,background:'#fff',borderRadius:12,border:'1px solid #e5e7eb',padding:40,boxShadow:'0 8px 40px rgba(0,0,0,.08)',animation:'slideUp .3s ease'}}>
+        <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:28}}>
+          <div style={{width:36,height:36,background:P,borderRadius:4,display:'flex',alignItems:'center',justifyContent:'center'}}><span style={{fontSize:13,fontWeight:800,color:'#fff',letterSpacing:'-1px'}}>OJ</span></div>
+          <div><div style={{fontSize:15,fontWeight:700}}>OfficeJok Admin</div><div style={{fontSize:12,color:'#9ca3af'}}>Panel Manajemen</div></div>
+        </div>
+        <form onSubmit={sub}>
+          <div style={{marginBottom:14}}><label style={lbl}>Username</label><input style={inp} value={u} onChange={e=>su(e.target.value)} placeholder="admin"/></div>
+          <div style={{marginBottom:20}}><label style={lbl}>Password</label><input style={inp} type="password" value={p} onChange={e=>sp(e.target.value)} placeholder="••••••••"/></div>
+          {err&&<div style={{fontSize:13,color:P,marginBottom:14,background:'rgba(218,41,28,.06)',padding:'8px 12px',borderRadius:4,border:'1px solid rgba(218,41,28,.2)'}}>{err}</div>}
+          <button type="submit" style={{width:'100%',height:44,background:P,color:'#fff',border:'none',borderRadius:6,fontSize:14,fontWeight:700,cursor:'pointer'}}>Masuk</button>
+        </form>
+        <div style={{marginTop:16,fontSize:11,color:'#9ca3af',textAlign:'center'}}>Demo: admin / officejok2026</div>
+      </div>
+    </div>);
+  }
+
+  // ── Sidebar ──
+  const SNAV=[
+    {id:'dashboard',l:'Dashboard',   d:'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'},
+    {id:'orders',   l:'Pesanan',     d:'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z'},
+    {id:'products',  l:'Produk',      d:'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4'},
+    {id:'pelanggan', l:'Pelanggan',   d:'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 7a4 4 0 100 8 4 4 0 000-8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75'},
+    {id:'laporan',   l:'Laporan',     d:'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z'},
+    {id:'settings',  l:'Pengaturan',  d:'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z'},
+  ];
+  function Sidebar({active,onNav,ordCount}){
+    return(<div style={{width:220,background:'#141414',display:'flex',flexDirection:'column',flexShrink:0}}>
+      <div style={{padding:'20px 20px 16px',borderBottom:'1px solid #2a2a2a',display:'flex',alignItems:'center',gap:10}}>
+        <div style={{width:32,height:32,background:P,borderRadius:4,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><span style={{fontSize:12,fontWeight:800,color:'#fff',letterSpacing:'-1px'}}>OJ</span></div>
+        <div><div style={{fontSize:13,fontWeight:700,color:'#fff',letterSpacing:'.5px'}}>OfficeJok</div><div style={{fontSize:10,color:'#555',letterSpacing:'1px',textTransform:'uppercase'}}>Admin Panel</div></div>
+      </div>
+      <nav style={{flex:1,padding:'12px 8px',overflow:'auto'}}>
+        <div style={{fontSize:10,fontWeight:600,color:'#444',letterSpacing:'1.5px',textTransform:'uppercase',padding:'6px 12px',marginBottom:4}}>Menu Utama</div>
+        {SNAV.map(n=>{const a=active===n.id;return(<button key={n.id} onClick={()=>onNav(n.id)} style={{width:'100%',display:'flex',alignItems:'center',gap:10,padding:'9px 12px',borderRadius:6,border:'none',background:a?'rgba(218,41,28,.18)':'transparent',color:a?'#fff':'#888',cursor:'pointer',fontSize:13,fontWeight:a?600:400,marginBottom:2,transition:'all .15s',textAlign:'left'}}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={a?'#fff':'#555'} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={n.d}/></svg>
+          {n.l}
+          {n.id==='orders'&&<span style={{marginLeft:'auto',fontSize:10,fontWeight:700,background:P,color:'#fff',borderRadius:9999,minWidth:18,height:18,display:'flex',alignItems:'center',justifyContent:'center',padding:'0 5px'}}>{ordCount}</span>}
+        </button>);})}
+      </nav>
+      <div style={{padding:'14px 20px',borderTop:'1px solid #2a2a2a',display:'flex',alignItems:'center',gap:10}}>
+        <Av name="Admin" sz={32}/>
+        <div style={{flex:1,minWidth:0}}><div style={{fontSize:12,fontWeight:600,color:'#fff'}}>Admin</div><div style={{fontSize:11,color:'#555',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>admin@officejok.id</div></div>
+      </div>
+    </div>);
+  }
+
+  // ── TopBar ──
+  function TopBar({search,onSearch}){
+    const [sn,setSn]=React.useState(false);
+    const [notifs,setNotifs]=React.useState(NOTIFS_INIT);
+    const unread=notifs.filter(n=>!n.read).length;
+    return(<div style={{height:56,background:'#fff',borderBottom:'1px solid #e5e7eb',display:'flex',alignItems:'center',padding:'0 24px',gap:16,flexShrink:0,position:'relative',zIndex:50}}>
+      <div style={{flex:1,maxWidth:440,display:'flex',alignItems:'center',gap:8,background:'#f9fafb',border:'1px solid #e5e7eb',borderRadius:6,padding:'0 12px',height:36}}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input value={search} onChange={e=>onSearch(e.target.value)} placeholder="Cari pesanan, pelanggan, invoice…" style={{flex:1,background:'none',border:'none',outline:'none',fontSize:13,color:'#111',height:'100%'}}/>
+        {search&&<button onClick={()=>onSearch('')} style={{background:'none',border:'none',color:'#9ca3af',cursor:'pointer',fontSize:13,lineHeight:1}}>✕</button>}
+      </div>
+      <div style={{flex:1}}/>
+      {/* Bell */}
+      <div style={{position:'relative'}}>
+        <button onClick={()=>{setSn(v=>!v);setNotifs(ns=>ns.map(n=>({...n,read:true})));}} style={{width:36,height:36,borderRadius:6,border:'1px solid #e5e7eb',background:'#fff',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',position:'relative'}}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#374151" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+          {unread>0&&<span style={{position:'absolute',top:5,right:5,width:8,height:8,borderRadius:'50%',background:P,border:'2px solid #fff'}}/>}
+        </button>
+        {sn&&(<div style={{position:'absolute',top:'calc(100% + 8px)',right:0,width:320,background:'#fff',border:'1px solid #e5e7eb',borderRadius:8,boxShadow:'0 8px 32px rgba(0,0,0,.12)',animation:'slideUp .2s ease',zIndex:100}}>
+          <div style={{padding:'12px 16px',borderBottom:'1px solid #f3f4f6',fontSize:13,fontWeight:700,color:'#111'}}>Notifikasi</div>
+          {notifs.map(n=><div key={n.id} style={{padding:'12px 16px',borderBottom:'1px solid #f9fafb',background:n.read?'#fff':'rgba(218,41,28,.02)',display:'flex',gap:10}}>
+            <div style={{width:7,height:7,borderRadius:'50%',background:n.read?'#e5e7eb':P,marginTop:5,flexShrink:0}}/>
+            <div><div style={{fontSize:12,color:'#111',lineHeight:1.4,fontWeight:n.read?400:600}}>{n.msg}</div><div style={{fontSize:11,color:'#9ca3af',marginTop:2}}>{n.t}</div></div>
+          </div>)}
+        </div>)}
+      </div>
+      {/* User + link */}
+      <div style={{display:'flex',alignItems:'center',gap:8}}>
+        <Av name="Admin" sz={32}/><div><div style={{fontSize:12,fontWeight:600,color:'#111'}}>Admin</div><div style={{fontSize:11,color:'#9ca3af'}}>Pemilik</div></div>
+      </div>
+      <a href="index.html" target="_blank" style={{height:32,padding:'0 12px',border:'1px solid #e5e7eb',borderRadius:6,display:'flex',alignItems:'center',gap:6,fontSize:12,fontWeight:500,color:'#374151',whiteSpace:'nowrap'}}>
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>Storefront
+      </a>
+    </div>);
+  }
+
+  // ── Dashboard ──
+  function SalesChart(){
+    const W=560,H=140,PX=8,PY=10;
+    const max=Math.max(...CHART.map(d=>d.v));
+    const sy=v=>H-PY-(v/max)*(H-PY*2);
+    const sx=(_,i)=>PX+(i/(CHART.length-1))*(W-PX*2);
+    const pts=CHART.map((d,i)=>`${sx(null,i).toFixed(1)},${sy(d.v).toFixed(1)}`).join(' ');
+    const area=`${sx(null,0)},${H} ${pts} ${sx(null,CHART.length-1)},${H}`;
+    return(<svg viewBox={`0 0 ${W} ${H+28}`} style={{width:'100%',height:'auto',display:'block'}}>
+      <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={P} stopOpacity=".18"/><stop offset="100%" stopColor={P} stopOpacity="0"/></linearGradient></defs>
+      {[.25,.5,.75].map(t=><line key={t} x1={PX} x2={W-PX} y1={sy(max*t)} y2={sy(max*t)} stroke="#f3f4f6" strokeWidth="1"/>)}
+      <polygon points={area} fill="url(#cg)"/>
+      <polyline points={pts} fill="none" stroke={P} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round"/>
+      {CHART.map((d,i)=><g key={i}><circle cx={sx(null,i)} cy={sy(d.v)} r="5" fill={P} stroke="#fff" strokeWidth="2"/><text x={sx(null,i)} y={H+20} textAnchor="middle" fontSize="11" fill="#9ca3af">{d.w}</text></g>)}
+    </svg>);
+  }
+
+  function MCard({label,value,sub,color,icon}){
+    return(<div style={{background:'#fff',borderRadius:8,border:'1px solid #e5e7eb',padding:20,display:'flex',flexDirection:'column',gap:8}}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
+        <span style={{fontSize:11,fontWeight:700,color:'#6b7280',letterSpacing:'.5px',textTransform:'uppercase'}}>{label}</span>
+        <div style={{width:34,height:34,borderRadius:8,background:color+'18',display:'flex',alignItems:'center',justifyContent:'center'}}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={icon}/></svg>
+        </div>
+      </div>
+      <div style={{fontSize:26,fontWeight:700,color:'#111',letterSpacing:'-.5px',lineHeight:1}}>{value}</div>
+      {sub&&<div style={{fontSize:12,color:'#9ca3af'}}>{sub}</div>}
+    </div>);
+  }
+
+  function DashboardView({orders,onSelect}){
+    const baru=orders.filter(o=>o.status==='baru');
+    const prod=orders.filter(o=>o.status==='produksi');
+    const siap=orders.filter(o=>o.status==='siap_kirim');
+    const monthTotal=orders.filter(o=>o.tgl.startsWith('2026-07')).reduce((a,o)=>a+o.total,0);
+    return(<div style={{display:'flex',flexDirection:'column',gap:20,animation:'slideUp .25s ease'}}>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:16}}>
+        <MCard label="Penjualan Bulan Ini" value={fmt(monthTotal)} sub="+18% vs bulan lalu" color="#16a34a" icon="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
+        <MCard label="Pesanan Baru" value={baru.length} sub={fmt(baru.reduce((a,o)=>a+o.total,0))+' nilai'} color="#2563eb" icon="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+        <MCard label="Dalam Produksi" value={prod.length} sub={fmt(prod.reduce((a,o)=>a+o.total,0))+' nilai'} color="#d97706" icon="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+        <MCard label="Siap Dikirim" value={siap.length} sub="Menunggu input resi" color="#7c3aed" icon="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 360px',gap:16}}>
+        <div style={{background:'#fff',borderRadius:8,border:'1px solid #e5e7eb',padding:20}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
+            <div><div style={{fontSize:14,fontWeight:600,color:'#111'}}>Grafik Penjualan</div><div style={{fontSize:12,color:'#9ca3af'}}>5 minggu terakhir</div></div>
+            <div style={{padding:'3px 10px',border:'1px solid #e5e7eb',borderRadius:4,fontSize:11,fontWeight:600,color:'#6b7280'}}>Mingguan</div>
+          </div>
+          <SalesChart/>
+        </div>
+        <div style={{background:'#fff',borderRadius:8,border:'1px solid #e5e7eb',padding:20,display:'flex',flexDirection:'column',gap:0}}>
+          <div style={{fontSize:14,fontWeight:600,color:'#111',marginBottom:14}}>Status Produksi</div>
+          {Object.entries(ST).map(([k,v])=>{const cnt=orders.filter(o=>o.status===k).length,pct=Math.round(cnt/orders.length*100);return(<div key={k} style={{marginBottom:14}}>
+            <div style={{display:'flex',justifyContent:'space-between',marginBottom:5}}><span style={{fontSize:12,fontWeight:500,color:'#374151'}}>{v.l}</span><span style={{fontSize:12,fontWeight:700,color:v.c}}>{cnt}</span></div>
+            <div style={{height:6,background:'#f3f4f6',borderRadius:3}}><div style={{height:'100%',width:`${pct}%`,background:v.c,borderRadius:3,transition:'width .4s ease'}}/></div>
+          </div>);})}
+          <div style={{marginTop:'auto',paddingTop:14,borderTop:'1px solid #f3f4f6'}}>
+            <div style={{fontSize:12,fontWeight:600,color:'#374151',marginBottom:8}}>Terbaru</div>
+            {orders.slice(0,4).map(o=><div key={o.id} onClick={()=>onSelect(o)} style={{display:'flex',gap:8,padding:'6px 0',borderBottom:'1px solid #f9fafb',cursor:'pointer',alignItems:'center'}}>
+              <Av name={o.nama} sz={26}/>
+              <div style={{flex:1,minWidth:0}}><div style={{fontSize:12,fontWeight:500,color:'#111',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{o.nama}</div><div style={{fontSize:11,color:'#9ca3af'}}>{o.id}</div></div>
+              <SBadge s={o.status}/>
+            </div>)}
+          </div>
+        </div>
+      </div>
+    </div>);
+  }
+
+  // ── Orders Table ──
+  function OTable({orders,onSelect}){
+    const th={padding:'10px 12px',fontSize:11,fontWeight:700,color:'#6b7280',textAlign:'left',letterSpacing:'.5px',textTransform:'uppercase',whiteSpace:'nowrap',borderBottom:'2px solid #e5e7eb'};
+    const td={padding:'12px',borderBottom:'1px solid #f3f4f6',verticalAlign:'middle'};
+    return(<div style={{background:'#fff',borderRadius:8,border:'1px solid #e5e7eb',overflow:'hidden'}}>
+      <div style={{overflowX:'auto'}}>
+        <table style={{width:'100%',borderCollapse:'collapse',minWidth:820}}>
+          <thead style={{background:'#f9fafb'}}><tr>{['Invoice','Pelanggan','Produk & Config','Status','Kurir','Total','Tanggal',''].map(h=><th key={h} style={th}>{h}</th>)}</tr></thead>
+          <tbody>
+            {orders.length===0&&<tr><td colSpan={8} style={{...td,textAlign:'center',color:'#9ca3af',padding:40}}>Tidak ada pesanan ditemukan</td></tr>}
+            {orders.map(o=><tr key={o.id} onClick={()=>onSelect(o)} style={{cursor:'pointer'}}>
+              <td style={{...td,fontWeight:700,color:'#111',fontFamily:'monospace',fontSize:13}}>{o.id}</td>
+              <td style={td}><div style={{display:'flex',gap:8,alignItems:'center'}}><Av name={o.nama} sz={30}/><div><div style={{fontSize:13,fontWeight:500,color:'#111'}}>{o.nama}</div><div style={{fontSize:11,color:'#9ca3af'}}>{o.wa}</div></div></div></td>
+              <td style={td}><div style={{fontSize:13,fontWeight:500,color:'#111'}}>{o.mobil}</div><div style={{fontSize:11,color:'#9ca3af'}}>{o.config} · {o.material} · {o.warna}</div></td>
+              <td style={td}><SBadge s={o.status}/></td>
+              <td style={{...td,fontSize:12,color:'#374151'}}>{o.kurir}</td>
+              <td style={{...td,fontWeight:700,color:'#111',fontSize:13,whiteSpace:'nowrap'}}>{fmt(o.total)}</td>
+              <td style={{...td,fontSize:12,color:'#6b7280',whiteSpace:'nowrap'}}>{fmtD(o.tgl)}</td>
+              <td style={td}><button style={{padding:'4px 10px',border:'1px solid #e5e7eb',borderRadius:4,fontSize:11,fontWeight:600,color:'#374151',background:'#fff',cursor:'pointer'}}>Detail</button></td>
+            </tr>)}
+          </tbody>
+        </table>
+      </div>
+    </div>);
+  }
+
+  // ── Kanban ──
+  const KCOLS=['baru','produksi','siap_kirim','selesai'];
+  const KH={baru:{l:'Pesanan Baru',c:'#2563eb'},produksi:{l:'Potong & Jahit',c:'#d97706'},siap_kirim:{l:'Siap Dikirim',c:'#7c3aed'},selesai:{l:'Selesai',c:'#16a34a'}};
+
+  function Kanban({orders,onUpdate,onSelect}){
+    const drag=React.useRef(null);
+    const [over,setOver]=React.useState(null);
+    const byS=s=>orders.filter(o=>o.status===s);
+    const drop=s=>{if(drag.current){const o=orders.find(x=>x.id===drag.current);if(o&&o.status!==s)onUpdate(o.id,{status:s});}drag.current=null;setOver(null);};
+    return(<div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:12,height:'calc(100vh - 194px)',minWidth:900}}>
+      {KCOLS.map(st=>{const col=byS(st);const h=KH[st];const isOver=over===st;return(
+        <div key={st} className={isOver?'kcol-over':''} onDragOver={e=>{e.preventDefault();setOver(st);}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget))setOver(null);}} onDrop={()=>drop(st)}
+          style={{background:isOver?'rgba(218,41,28,.04)':'#f9fafb',border:`1px solid ${isOver?P:'#e5e7eb'}`,borderRadius:8,display:'flex',flexDirection:'column',overflow:'hidden',transition:'border-color .15s,background .15s'}}>
+          <div style={{padding:'12px 14px',borderBottom:'1px solid #e5e7eb',background:'#fff',flexShrink:0}}>
+            <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:4}}>
+              <div style={{width:9,height:9,borderRadius:'50%',background:h.c,flexShrink:0}}/>
+              <span style={{fontSize:12,fontWeight:700,color:'#111'}}>{h.l}</span>
+              <span style={{marginLeft:'auto',fontSize:11,fontWeight:700,background:ST[st].bg,color:ST[st].c,padding:'1px 7px',borderRadius:9999}}>{col.length}</span>
+            </div>
+            <div style={{fontSize:11,color:'#9ca3af'}}>{fmt(col.reduce((a,o)=>a+o.total,0))}</div>
+          </div>
+          <div style={{flex:1,overflow:'auto',padding:8}}>
+            {col.map(o=><div key={o.id} className="kcard" draggable onDragStart={()=>{drag.current=o.id;}} onClick={()=>onSelect(o)}
+              style={{background:'#fff',border:'1px solid #e5e7eb',borderRadius:6,padding:'12px',marginBottom:8,boxShadow:'0 1px 3px rgba(0,0,0,.06)'}}>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:8}}>
+                <span style={{fontSize:12,fontWeight:700,color:'#111',fontFamily:'monospace'}}>{o.id}</span>
+                <span style={{fontSize:10,color:'#9ca3af'}}>{fmtD(o.tgl)}</span>
+              </div>
+              <div style={{fontSize:13,fontWeight:600,color:'#111',marginBottom:2}}>{o.nama}</div>
+              <div style={{fontSize:11,color:'#6b7280',marginBottom:8}}>{o.mobil}</div>
+              <div style={{display:'flex',gap:4,flexWrap:'wrap',marginBottom:8}}>
+                {[o.config,o.material].map(t=><span key={t} style={{fontSize:10,padding:'2px 6px',background:'#f3f4f6',borderRadius:4,color:'#374151',fontWeight:500}}>{t}</span>)}
+              </div>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+                <span style={{fontSize:13,fontWeight:700,color:'#111'}}>{fmt(o.total)}</span>
+                <span style={{fontSize:10,color:'#9ca3af'}}>{o.kurir}</span>
+              </div>
+            </div>)}
+          </div>
+        </div>
+      );})}
+    </div>);
+  }
+
+  // ── Order Detail Drawer ──
+  function printDoc(html,title){
+    const el=document.getElementById('print-area');el.innerHTML=html;
+    document.title=title;window.print();
+    setTimeout(()=>{el.innerHTML='';document.title='Admin — OfficeJok';},1200);
+  }
+
+  function Drawer({order,onClose,onUpdate}){
+    const [resi,setResi]=React.useState(order.resi||'');
+    const [status,setStatus]=React.useState(order.status);
+    const [saved,setSaved]=React.useState(false);
+    const save=()=>{onUpdate(order.id,{resi,status});setSaved(true);setTimeout(()=>setSaved(false),2200);};
+    const sh={fontSize:11,fontWeight:700,color:'#6b7280',letterSpacing:'1px',textTransform:'uppercase',marginBottom:10,paddingBottom:8,borderBottom:'1px solid #f3f4f6'};
+    const inp={width:'100%',height:36,padding:'0 10px',border:'1px solid #d1d5db',borderRadius:4,fontSize:13,boxSizing:'border-box'};
+
+    const wo=()=>printDoc(`<style>body{font-family:Arial,sans-serif;max-width:680px;margin:auto;padding:32px}h2{font-size:20px}table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:10px;border:1px solid #ddd;font-size:14px}th{background:#111;color:#fff;text-align:left}</style>
+      <h2>Work Order — ${order.id}</h2><p style="color:#666">${fmtD(order.tgl)} · Untuk Tim Produksi</p>
+      <table><tr><th colspan="2">Spesifikasi Produksi</th></tr>
+      ${[['Merek / Model',order.mobil],['Konfigurasi',order.config],['Material',order.material],['Warna',order.warna]].map(([l,v])=>`<tr><td>${l}</td><td style="font-size:17px;font-weight:bold">${v}</td></tr>`).join('')}
+      <tr><th colspan="2">Pengiriman</th></tr>
+      <tr><td>Nama</td><td>${order.nama}</td></tr><tr><td>WA</td><td>${order.wa}</td></tr><tr><td>Kurir</td><td>${order.kurir}</td></tr></table>
+      <p style="font-size:12px;color:#999;margin-top:20px">Work Order tanpa harga. Lihat Invoice untuk detail pembayaran.</p>`,'Work Order '+order.id);
+
+    const inv=()=>printDoc(`<style>body{font-family:Arial,sans-serif;max-width:680px;margin:auto;padding:32px}table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:10px;border:1px solid #ddd;font-size:14px}th{background:#f5f5f5;text-align:left}.tot{font-size:17px;font-weight:bold}</style>
+      <div style="display:flex;justify-content:space-between;margin-bottom:24px"><div><h1 style="margin:0">OfficeJok</h1><p style="color:#666">Invoice Resmi</p></div><div style="text-align:right"><p style="font-size:20px;font-weight:bold;margin:0">${order.id}</p><p style="color:#666">${fmtD(order.tgl)}</p></div></div>
+      <table><tr><th>Item</th><th>Detail</th><th>Harga</th></tr>
+      <tr><td>${order.mobil} — ${order.config}</td><td>${order.material}, ${order.warna}</td><td>${fmt(order.subtotal)}</td></tr>
+      <tr><td>Ongkos Kirim</td><td>${order.kurir}</td><td>${fmt(order.ongkir)}</td></tr>
+      <tr><td colspan="2" class="tot">TOTAL</td><td class="tot">${fmt(order.total)}</td></tr></table>
+      <p><strong>Dikirim ke:</strong> ${order.nama}, ${order.alamat}, ${order.kota}</p>
+      ${order.resi?`<p><strong>No. Resi:</strong> ${resi||order.resi}</p>`:''}
+      <p style="font-size:12px;color:#999;margin-top:20px">Garansi 5 tahun. Terima kasih telah berbelanja di OfficeJok.</p>`,'Invoice '+order.id);
+
+    return(<>
+      <div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(0,0,0,.35)',zIndex:200,animation:'fadeIn .2s ease'}}/>
+      <div style={{position:'fixed',top:0,right:0,bottom:0,width:520,background:'#fff',zIndex:201,display:'flex',flexDirection:'column',animation:'slideInR .25s ease',boxShadow:'-8px 0 40px rgba(0,0,0,.12)'}}>
+        {/* Header */}
+        <div style={{padding:'14px 20px',borderBottom:'1px solid #e5e7eb',display:'flex',alignItems:'center',gap:10,flexShrink:0}}>
+          <div style={{flex:1}}><div style={{fontSize:15,fontWeight:700,color:'#111'}}>{order.id}</div><div style={{fontSize:12,color:'#9ca3af'}}>{fmtD(order.tgl)} · {order.nama}</div></div>
+          <button onClick={wo} style={{padding:'5px 10px',border:'1px solid #e5e7eb',borderRadius:4,fontSize:11,fontWeight:600,color:'#374151',background:'#fff',cursor:'pointer'}}>Work Order</button>
+          <button onClick={inv} style={{padding:'5px 10px',border:'1px solid #e5e7eb',borderRadius:4,fontSize:11,fontWeight:600,color:'#374151',background:'#fff',cursor:'pointer'}}>Invoice</button>
+          <button onClick={onClose} style={{width:28,height:28,border:'1px solid #e5e7eb',borderRadius:4,background:'#fff',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',fontSize:13,color:'#374151'}}>✕</button>
+        </div>
+        {/* Body */}
+        <div style={{flex:1,overflow:'auto',padding:20,display:'flex',flexDirection:'column',gap:20}}>
+          {/* Specs + Logistics */}
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
+            <div>
+              <div style={sh}>Spesifikasi Produksi</div>
+              <div style={{background:'#f9fafb',border:'1px solid #e5e7eb',borderRadius:6,padding:14,display:'flex',flexDirection:'column',gap:10}}>
+                {[['Merek / Model',order.mobil],['Konfigurasi',order.config],['Material',order.material],['Warna',order.warna]].map(([l,v])=><div key={l}>
+                  <div style={{fontSize:10,fontWeight:600,color:'#9ca3af',textTransform:'uppercase',letterSpacing:'.5px',marginBottom:2}}>{l}</div>
+                  <div style={{fontSize:15,fontWeight:700,color:'#111'}}>{v}</div>
+                </div>)}
+              </div>
+            </div>
+            <div>
+              <div style={sh}>Pengiriman</div>
+              <div style={{display:'flex',flexDirection:'column',gap:8}}>
+                {[['Penerima',order.nama],['WhatsApp',order.wa],['Kurir',order.kurir]].map(([l,v])=><div key={l}>
+                  <div style={{fontSize:10,fontWeight:600,color:'#9ca3af',textTransform:'uppercase',letterSpacing:'.5px',marginBottom:2}}>{l}</div>
+                  <div style={{fontSize:13,fontWeight:600,color:'#111'}}>{v}</div>
+                </div>)}
+                <div><div style={{fontSize:10,fontWeight:600,color:'#9ca3af',textTransform:'uppercase',letterSpacing:'.5px',marginBottom:2}}>Alamat</div><div style={{fontSize:12,color:'#374151',lineHeight:1.4}}>{order.alamat}<br/>{order.kota}</div></div>
+              </div>
+            </div>
+          </div>
+          {/* Payment */}
+          <div>
+            <div style={sh}>Pembayaran</div>
+            <div style={{background:'#f9fafb',border:'1px solid #e5e7eb',borderRadius:6,padding:14,display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+              <div><div style={{fontSize:11,color:'#9ca3af',marginBottom:2}}>Total Dibayar</div><div style={{fontSize:20,fontWeight:700,color:'#111'}}>{fmt(order.total)}</div><div style={{fontSize:11,color:'#9ca3af',marginTop:2}}>Produk {fmt(order.subtotal)} + Ongkir {fmt(order.ongkir)}</div></div>
+              <div style={{padding:'6px 14px',background:'#dcfce7',borderRadius:9999,fontSize:12,fontWeight:700,color:'#16a34a'}}>✓ Lunas</div>
+            </div>
+          </div>
+          {/* Status */}
+          <div>
+            <div style={sh}>Update Status</div>
+            <div style={{display:'flex',flexDirection:'column',gap:6}}>
+              {Object.entries(ST).map(([k,v])=><button key={k} onClick={()=>setStatus(k)} style={{display:'flex',alignItems:'center',gap:10,padding:'9px 12px',border:`1px solid ${status===k?v.c:'#e5e7eb'}`,borderRadius:6,background:status===k?v.bg:'#fff',cursor:'pointer',transition:'all .15s',textAlign:'left'}}>
+                <div style={{width:14,height:14,borderRadius:'50%',border:`2px solid ${status===k?v.c:'#d1d5db'}`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>{status===k&&<div style={{width:6,height:6,borderRadius:'50%',background:v.c}}/>}</div>
+                <span style={{fontSize:13,fontWeight:status===k?600:400,color:status===k?v.c:'#374151'}}>{v.l}</span>
+              </button>)}
+            </div>
+          </div>
+          {/* Resi */}
+          <div>
+            <div style={sh}>Nomor Resi</div>
+            <div style={{display:'flex',gap:8}}>
+              <input style={inp} value={resi} onChange={e=>setResi(e.target.value)} placeholder="Masukkan nomor resi pengiriman..."/>
+              <a href={resi?`https://cekresi.com/?noresi=${resi}`:'#'} target="_blank" style={{height:36,padding:'0 12px',border:'1px solid #e5e7eb',borderRadius:4,display:'flex',alignItems:'center',fontSize:12,fontWeight:500,color:'#374151',whiteSpace:'nowrap',opacity:resi?1:.4,pointerEvents:resi?'auto':'none'}}>Lacak</a>
+            </div>
+          </div>
+        </div>
+        {/* Footer */}
+        <div style={{padding:'12px 20px',borderTop:'1px solid #e5e7eb',display:'flex',gap:8,flexShrink:0}}>
+          <button onClick={save} style={{flex:1,height:40,background:saved?'#16a34a':P,color:'#fff',border:'none',borderRadius:6,fontSize:13,fontWeight:700,cursor:'pointer',transition:'background .2s'}}>
+            {saved?'✓ Tersimpan':'Simpan Perubahan'}
+          </button>
+          <a href={`https://wa.me/${order.wa}?text=${encodeURIComponent(`Halo ${order.nama}! Update pesanan OfficeJok #${order.id}: ${ST[status].l}.${resi?' Nomor resi '+resi+' via '+order.kurir+'.':''} Terima kasih!`)}`} target="_blank"
+            style={{height:40,padding:'0 14px',border:'1px solid #e5e7eb',borderRadius:6,display:'flex',alignItems:'center',gap:6,fontSize:12,fontWeight:600,color:'#374151',whiteSpace:'nowrap'}}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            Notif WA
+          </a>
+        </div>
+      </div>
+    </>);
+  }
+
+  // ── Products ──
+  const PRODS=[
+    {id:'p0',mobil:'Toyota Avanza / Veloz',  material:'PU Leather',       harga:'Rp 1.200.000 – 1.500.000',terjual:32,badge:'Populer'},
+    {id:'p1',mobil:'Toyota Innova / Kijang', material:'Nappa Leather',    harga:'Rp 2.400.000',             terjual:18,badge:'Premium'},
+    {id:'p2',mobil:'Toyota Alphard / Vellfire',material:'Nappa Leather',  harga:'Rp 4.500.000',             terjual:7, badge:'Eksklusif'},
+    {id:'p3',mobil:'Honda CR-V / HR-V',      material:'Suede Microfiber', harga:'Rp 1.500.000',             terjual:21,badge:'Sport'},
+    {id:'p4',mobil:'Honda Jazz / City',      material:'Fabric Artex',     harga:'Rp 950.000',               terjual:29,badge:'Comfort'},
+    {id:'p5',mobil:'Mitsubishi Pajero/Xpander',material:'Carbon Leather', harga:'Rp 1.800.000',             terjual:14,badge:'Racing'},
+    {id:'p6',mobil:'BMW 3 / 5 Series',       material:'Nappa Leather',    harga:'Rp 3.200.000',             terjual:8, badge:'Luxury'},
+    {id:'p7',mobil:'Mercedes GLC / C-Class', material:'Nappa Leather',    harga:'Rp 3.800.000',             terjual:5, badge:'Luxury'},
+    {id:'p8',mobil:'Toyota Fortuner / Rush', material:'PU Leather',       harga:'Rp 1.600.000 – 2.300.000', terjual:11,badge:''},
+  ];
+  function ProductsView(){
+    const th={padding:'10px 12px',fontSize:11,fontWeight:700,color:'#6b7280',textAlign:'left',letterSpacing:'.5px',textTransform:'uppercase',borderBottom:'2px solid #e5e7eb'};
+    const td={padding:'12px',borderBottom:'1px solid #f3f4f6',verticalAlign:'middle'};
+    return(<div style={{animation:'slideUp .25s ease'}}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
+        <div><div style={{fontSize:18,fontWeight:700,color:'#111'}}>Manajemen Produk</div><div style={{fontSize:13,color:'#9ca3af'}}>{PRODS.length} produk aktif</div></div>
+        <button style={{height:36,padding:'0 16px',background:P,color:'#fff',border:'none',borderRadius:6,fontSize:13,fontWeight:600,cursor:'pointer'}}>+ Tambah Produk</button>
+      </div>
+      <div style={{background:'#fff',borderRadius:8,border:'1px solid #e5e7eb',overflow:'hidden'}}>
+        <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:700}}>
+          <thead style={{background:'#f9fafb'}}><tr>{['Produk','Material','Rentang Harga','Terjual','Badge','Aksi'].map(h=><th key={h} style={th}>{h}</th>)}</tr></thead>
+          <tbody>{PRODS.map(p=><tr key={p.id}>
+            <td style={{...td,fontSize:14,fontWeight:600,color:'#111'}}>{p.mobil}</td>
+            <td style={{...td,fontSize:13,color:'#374151'}}>{p.material}</td>
+            <td style={{...td,fontSize:13,fontWeight:600,color:'#111',whiteSpace:'nowrap'}}>{p.harga}</td>
+            <td style={{...td,fontSize:13,color:'#374151',textAlign:'center'}}>{p.terjual}×</td>
+            <td style={td}>{p.badge&&<span style={{fontSize:10,padding:'2px 8px',borderRadius:9999,background:'rgba(218,41,28,.08)',color:P,fontWeight:700,border:'1px solid rgba(218,41,28,.2)'}}>{p.badge}</span>}</td>
+            <td style={td}><div style={{display:'flex',gap:6}}>
+              <button style={{padding:'4px 10px',border:'1px solid #e5e7eb',borderRadius:4,fontSize:11,fontWeight:600,color:'#374151',background:'#fff',cursor:'pointer'}}>Edit</button>
+              <button style={{padding:'4px 10px',border:'1px solid #fee2e2',borderRadius:4,fontSize:11,fontWeight:600,color:'#dc2626',background:'#fff',cursor:'pointer'}}>Nonaktif</button>
+            </div></td>
+          </tr>)}</tbody>
+        </table></div>
+      </div>
+    </div>);
+  }
+
+  // ── Customers ──
+  function buildCusts(orders){
+    const m={};
+    orders.forEach(o=>{if(!m[o.wa])m[o.wa]={wa:o.wa,nama:o.nama,email:o.email,orders:[]};m[o.wa].orders.push(o);});
+    return Object.values(m).map(c=>{
+      const s=[...c.orders].sort((a,b)=>new Date(b.tgl)-new Date(a.tgl));
+      const last=s[0],we=new Date(last.tgl);we.setFullYear(we.getFullYear()+5);
+      const act=we>new Date(),dl=Math.round((we-new Date())/86400000);
+      return{...c,lastMobil:last.mobil,cnt:c.orders.length,val:c.orders.reduce((a,o)=>a+o.total,0),lastDate:last.tgl,wAct:act,wEnd:we.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}),wY:act?(dl/365).toFixed(1):0};
+    });
+  }
+  const WAIco=()=><svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>;
+
+  function CustDrawer({cust,onClose}){
+    return(<>
+      <div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(0,0,0,.35)',zIndex:200,animation:'fadeIn .2s ease'}}/>
+      <div style={{position:'fixed',top:0,right:0,bottom:0,width:480,background:'#fff',zIndex:201,display:'flex',flexDirection:'column',animation:'slideInR .25s ease',boxShadow:'-8px 0 40px rgba(0,0,0,.12)'}}>
+        <div style={{padding:'14px 20px',borderBottom:'1px solid #e5e7eb',display:'flex',alignItems:'center',gap:12,flexShrink:0}}>
+          <Av name={cust.nama} sz={40}/>
+          <div style={{flex:1}}><div style={{fontSize:15,fontWeight:700,color:'#111'}}>{cust.nama}</div><div style={{fontSize:12,color:'#9ca3af'}}>{cust.email}</div></div>
+          <a href={'https://wa.me/'+cust.wa} target="_blank" style={{height:34,padding:'0 12px',background:'#25D366',borderRadius:6,display:'flex',alignItems:'center',gap:6,fontSize:12,fontWeight:600,color:'#fff'}}><WAIco/> Chat WA</a>
+          <button onClick={onClose} style={{width:28,height:28,border:'1px solid #e5e7eb',borderRadius:4,background:'#fff',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',fontSize:13}}>✕</button>
+        </div>
+        <div style={{flex:1,overflow:'auto',padding:20,display:'flex',flexDirection:'column',gap:16}}>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:10}}>
+            {[['Pesanan',cust.cnt+' total'],['Total Belanja',fmt(cust.val)],['Kendaraan',cust.lastMobil]].map(([l,v])=>(
+              <div key={l} style={{background:'#f9fafb',border:'1px solid #e5e7eb',borderRadius:6,padding:'10px 12px'}}>
+                <div style={{fontSize:10,fontWeight:600,color:'#9ca3af',textTransform:'uppercase',letterSpacing:'.5px',marginBottom:4}}>{l}</div>
+                <div style={{fontSize:12,fontWeight:700,color:'#111',lineHeight:1.4}}>{v}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{background:cust.wAct?'#f0fdf4':'#fff7f7',border:`1px solid ${cust.wAct?'#bbf7d0':'#fecaca'}`,borderRadius:6,padding:'12px 14px',display:'flex',alignItems:'center',gap:12}}>
+            <div style={{width:36,height:36,borderRadius:'50%',background:cust.wAct?'#dcfce7':'#fee2e2',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,fontSize:16}}>{cust.wAct?'✅':'❌'}</div>
+            <div><div style={{fontSize:13,fontWeight:700,color:cust.wAct?'#16a34a':'#dc2626'}}>Garansi {cust.wAct?'Aktif':'Habis'}</div><div style={{fontSize:11,color:'#6b7280'}}>Berlaku s/d {cust.wEnd}{cust.wAct?` · Sisa ±${cust.wY} tahun`:''}</div></div>
+          </div>
+          <div>
+            <div style={{fontSize:11,fontWeight:700,color:'#6b7280',letterSpacing:'1px',textTransform:'uppercase',marginBottom:10,paddingBottom:8,borderBottom:'1px solid #f3f4f6'}}>Riwayat Pesanan</div>
+            {[...cust.orders].sort((a,b)=>new Date(b.tgl)-new Date(a.tgl)).map(o=>(
+              <div key={o.id} style={{display:'flex',gap:10,padding:'10px 0',borderBottom:'1px solid #f9fafb',alignItems:'flex-start'}}>
+                <div style={{flex:1}}>
+                  <div style={{display:'flex',gap:8,alignItems:'center',marginBottom:2}}><span style={{fontSize:12,fontWeight:700,color:'#111',fontFamily:'monospace'}}>{o.id}</span><SBadge s={o.status}/></div>
+                  <div style={{fontSize:12,color:'#374151'}}>{o.mobil} · {o.config}</div>
+                  <div style={{fontSize:11,color:'#9ca3af'}}>{o.material} · {o.warna} · {fmtD(o.tgl)}</div>
+                </div>
+                <div style={{fontSize:13,fontWeight:700,color:'#111',flexShrink:0}}>{fmt(o.total)}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </>);
+  }
+
+  function CustomersView({orders}){
+    const custs=React.useMemo(()=>buildCusts(orders),[orders]);
+    const [sel,setSel]=React.useState(null);
+    const th={padding:'10px 12px',fontSize:11,fontWeight:700,color:'#6b7280',textAlign:'left',letterSpacing:'.5px',textTransform:'uppercase',whiteSpace:'nowrap',borderBottom:'2px solid #e5e7eb'};
+    const td={padding:'12px',borderBottom:'1px solid #f3f4f6',verticalAlign:'middle'};
+    return(<div style={{animation:'slideUp .25s ease'}}>
+      <div style={{marginBottom:16}}><div style={{fontSize:18,fontWeight:700,color:'#111'}}>Pelanggan</div><div style={{fontSize:13,color:'#9ca3af'}}>{custs.length} pelanggan terdaftar</div></div>
+      <div style={{background:'#fff',borderRadius:8,border:'1px solid #e5e7eb',overflow:'hidden'}}>
+        <div style={{overflowX:'auto'}}>
+        <table style={{width:'100%',borderCollapse:'collapse',minWidth:820}}>
+          <thead style={{background:'#f9fafb'}}><tr>{['Pelanggan','Kendaraan Terakhir','Total Transaksi','Status Garansi','Aksi'].map(h=><th key={h} style={th}>{h}</th>)}</tr></thead>
+          <tbody>{custs.map(c=>(
+            <tr key={c.wa} onClick={()=>setSel(c)} style={{cursor:'pointer'}}>
+              <td style={td}><div style={{display:'flex',gap:8,alignItems:'center'}}><Av name={c.nama} sz={32}/><div><div style={{fontSize:13,fontWeight:600,color:'#111'}}>{c.nama}</div><div style={{fontSize:11,color:'#9ca3af'}}>{c.wa} · {c.email}</div></div></div></td>
+              <td style={td}><div style={{fontSize:13,color:'#374151'}}>{c.lastMobil}</div><div style={{fontSize:11,color:'#9ca3af'}}>{fmtD(c.lastDate)}</div></td>
+              <td style={td}><div style={{fontSize:13,fontWeight:600,color:'#111'}}>{fmt(c.val)}</div><div style={{fontSize:11,color:'#9ca3af'}}>{c.cnt} pesanan</div></td>
+              <td style={td}><span style={{padding:'3px 10px',borderRadius:9999,fontSize:11,fontWeight:700,background:c.wAct?'#dcfce7':'#fee2e2',color:c.wAct?'#16a34a':'#dc2626',whiteSpace:'nowrap'}}>{c.wAct?`🟢 Aktif · ${c.wY}th`:'🔴 Habis'}</span></td>
+              <td style={td}><a href={'https://wa.me/'+c.wa} target="_blank" onClick={e=>e.stopPropagation()} style={{width:32,height:32,borderRadius:6,background:'#25D366',display:'inline-flex',alignItems:'center',justifyContent:'center'}}><WAIco/></a></td>
+            </tr>
+          ))}</tbody>
+        </table>
+        </div>
+      </div>
+      {sel&&<CustDrawer cust={sel} onClose={()=>setSel(null)}/>}
+    </div>);
+  }
+
+  // ── Laporan ──
+  const MONTHLY=[{m:'Jan',rev:15200000,cnt:8},{m:'Feb',rev:18900000,cnt:11},{m:'Mar',rev:22100000,cnt:13},{m:'Apr',rev:19500000,cnt:10},{m:'Mei',rev:28300000,cnt:17},{m:'Jun',rev:31500000,cnt:19},{m:'Jul',rev:10400000,cnt:9}];
+  const MATC={'PU Leather':P,'Nappa Leather':'#2563eb','Suede Microfiber':'#d97706','Carbon Leather':'#374151','Fabric Artex':'#16a34a'};
+  const BRDC={'Toyota':P,'Honda':'#2563eb','Mitsubishi':'#d97706','BMW':'#374151','Mercedes':'#7c3aed','Daihatsu':'#16a34a'};
+
+  function Donut({data,size=160}){
+    const r=52,cx=size/2,cy=size/2,circ=2*Math.PI*r;
+    const total=data.reduce((a,d)=>a+d.v,0);let deg=-90;
+    return(<svg width={size} height={size}>
+      {data.map((d,i)=>{const pct=d.v/total,dl=pct*circ,cd=deg;deg+=pct*360;return(
+        <g key={i} transform={`rotate(${cd} ${cx} ${cy})`}>
+          <circle cx={cx} cy={cy} r={r} fill="none" stroke={d.c} strokeWidth="24" strokeDasharray={`${dl} ${circ-dl}`}/>
+        </g>
+      );})}
+      <circle cx={cx} cy={cy} r={r-13} fill="#fff"/>
+    </svg>);
+  }
+
+  function BarChart({data}){
+    const W=560,H=150,PX=12,PY=10,max=Math.max(...data.map(d=>d.rev));
+    const bw=(W-PX*2)/data.length-6;
+    return(<svg viewBox={`0 0 ${W} ${H+28}`} style={{width:'100%',height:'auto',display:'block'}}>
+      {data.map((d,i)=>{const bh=(d.rev/max)*(H-PY*2),x=PX+i*((W-PX*2)/data.length)+3;return(<g key={i}>
+        <rect x={x} y={H-PY-bh} width={bw} height={bh} fill={P} rx="3" opacity={i===data.length-1?.55:.88}/>
+        <text x={x+bw/2} y={H+20} textAnchor="middle" fontSize="11" fill="#9ca3af">{d.m}</text>
+      </g>);})}
+    </svg>);
+  }
+
+  function LaporanView({orders}){
+    const [period,setPeriod]=React.useState('bulan');
+    const selesai=orders.filter(o=>o.status==='selesai');
+    const totalRev=MONTHLY.reduce((a,d)=>a+d.rev,0);
+    const aov=Math.round(totalRev/MONTHLY.reduce((a,d)=>a+d.cnt,0));
+    const matMap={};orders.forEach(o=>{matMap[o.material]=(matMap[o.material]||0)+1;});
+    const matData=Object.entries(matMap).map(([k,v])=>({l:k,v,c:MATC[k]||'#999'})).sort((a,b)=>b.v-a.v);
+    const bmMap={};orders.forEach(o=>{const b=o.mobil.split(/[\s/]/)[0];bmMap[b]=(bmMap[b]||0)+1;});
+    const bmData=Object.entries(bmMap).map(([k,v])=>({l:k,v,c:BRDC[k]||'#999'})).sort((a,b)=>b.v-a.v);
+    const exportCSV=()=>{
+      const rows=[['Invoice','Nama','Mobil','Material','Total','Status','Tanggal'],...orders.map(o=>[o.id,o.nama,o.mobil,o.material,o.total,ST[o.status].l,o.tgl])];
+      const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(rows.map(r=>r.join(',')).join('\n'));a.download='laporan-officejok.csv';a.click();
+    };
+    return(<div style={{animation:'slideUp .25s ease',display:'flex',flexDirection:'column',gap:20}}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+        <div><div style={{fontSize:18,fontWeight:700,color:'#111'}}>Laporan Keuangan</div><div style={{fontSize:13,color:'#9ca3af'}}>Analitik performa bisnis</div></div>
+        <div style={{display:'flex',gap:8}}>
+          <div style={{display:'flex',border:'1px solid #e5e7eb',borderRadius:6,overflow:'hidden'}}>
+            {[['bulan','Bulan Ini'],['3bulan','3 Bulan'],['tahun','Tahun Ini']].map(([v,l])=>(
+              <button key={v} onClick={()=>setPeriod(v)} style={{padding:'6px 12px',border:'none',borderRight:v!=='tahun'?'1px solid #e5e7eb':'none',background:period===v?'#111':'#fff',color:period===v?'#fff':'#374151',fontSize:11,fontWeight:600,cursor:'pointer',transition:'all .15s'}}>{l}</button>
+            ))}
+          </div>
+          <button onClick={exportCSV} style={{height:36,padding:'0 14px',border:'1px solid #e5e7eb',borderRadius:6,background:'#fff',fontSize:12,fontWeight:600,color:'#374151',cursor:'pointer',display:'flex',alignItems:'center',gap:6}}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Ekspor CSV
+          </button>
+        </div>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:16}}>
+        <MCard label="Pendapatan Kotor" value={fmt(totalRev)} sub="Jan–Jul 2026" color="#16a34a" icon="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
+        <MCard label="Avg. Nilai Pesanan" value={fmt(aov)} sub="Per transaksi" color="#2563eb" icon="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+        <MCard label="Pesanan Selesai" value={selesai.length} sub={fmt(selesai.reduce((a,o)=>a+o.total,0))+' dicairkan'} color="#d97706" icon="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        <MCard label="Produk Terlaris" value="PU Leather" sub="35% dari semua pesanan" color="#7c3aed" icon="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+      </div>
+      <div style={{background:'#fff',borderRadius:8,border:'1px solid #e5e7eb',padding:20}}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
+          <div><div style={{fontSize:14,fontWeight:600,color:'#111'}}>Tren Pendapatan Bulanan</div><div style={{fontSize:12,color:'#9ca3af'}}>Jan – Jul 2026</div></div>
+          <div style={{fontSize:13,fontWeight:700,color:'#111'}}>{fmt(totalRev)}<span style={{fontSize:11,fontWeight:400,color:'#9ca3af',marginLeft:6}}>total YTD</span></div>
+        </div>
+        <BarChart data={MONTHLY}/>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
+        {[['Kontribusi per Material',matData],['Kontribusi per Merek',bmData]].map(([title,data])=>(
+          <div key={title} style={{background:'#fff',borderRadius:8,border:'1px solid #e5e7eb',padding:20}}>
+            <div style={{fontSize:14,fontWeight:600,color:'#111',marginBottom:16}}>{title}</div>
+            <div style={{display:'flex',gap:20,alignItems:'center'}}>
+              <div style={{flexShrink:0}}><Donut data={data} size={160}/></div>
+              <div style={{flex:1,display:'flex',flexDirection:'column',gap:8}}>
+                {data.map(d=>{const tot=data.reduce((a,x)=>a+x.v,0);return(<div key={d.l} style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+                  <div style={{display:'flex',alignItems:'center',gap:6}}><div style={{width:10,height:10,borderRadius:2,background:d.c,flexShrink:0}}/><span style={{fontSize:12,color:'#374151'}}>{d.l}</span></div>
+                  <div style={{display:'flex',gap:8}}><span style={{fontSize:12,fontWeight:700,color:'#111'}}>{d.v}×</span><span style={{fontSize:11,color:'#9ca3af',minWidth:30,textAlign:'right'}}>{Math.round(d.v/tot*100)}%</span></div>
+                </div>);})}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>);
+  }
+
+  // ── App ──
+  function App(){
+    const [auth,setAuth]=React.useState(false);
+    const [view,setView]=React.useState('dashboard');
+    const [orders,setOrders]=React.useState(ORDERS);
+    const [sel,setSel]=React.useState(null);
+    const [q,setQ]=React.useState('');
+    const [ov,setOv]=React.useState('table');
+
+    const upd=(id,ch)=>{setOrders(prev=>prev.map(o=>o.id===id?{...o,...ch}:o));setSel(prev=>prev&&prev.id===id?{...prev,...ch}:prev);};
+    const filtered=q?orders.filter(o=>o.id.toLowerCase().includes(q.toLowerCase())||o.nama.toLowerCase().includes(q.toLowerCase())||o.mobil.toLowerCase().includes(q.toLowerCase())):orders;
+
+    if(!auth)return <Login onLogin={()=>setAuth(true)}/>;
+
+    return(<div id="admin-shell" style={{display:'flex',height:'100%',overflow:'hidden'}}>
+      <Sidebar active={view} onNav={v=>{setView(v);setSel(null);}} ordCount={orders.filter(o=>o.status==='baru').length}/>
+      <div style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden',minWidth:0}}>
+        <TopBar search={q} onSearch={setQ}/>
+        <main style={{flex:1,overflow:'auto',padding:'20px 24px',background:'#f1f3f5'}}>
+          {view==='dashboard'&&<DashboardView orders={orders} onSelect={setSel}/>}
+          {view==='orders'&&<div style={{animation:'slideUp .25s ease'}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
+              <div><div style={{fontSize:18,fontWeight:700,color:'#111'}}>Manajemen Pesanan</div><div style={{fontSize:13,color:'#9ca3af'}}>{filtered.length} pesanan{q?' ditemukan':' total'}</div></div>
+              <div style={{display:'flex',border:'1px solid #e5e7eb',borderRadius:6,overflow:'hidden'}}>
+                {[['table','≡  Tabel'],['kanban','⊞  Kanban']].map(([v,l])=><button key={v} onClick={()=>setOv(v)} style={{padding:'7px 14px',border:'none',borderRight:v==='table'?'1px solid #e5e7eb':'none',background:ov===v?'#111':'#fff',color:ov===v?'#fff':'#374151',fontSize:12,fontWeight:600,cursor:'pointer',transition:'all .15s'}}>{l}</button>)}
+              </div>
+            </div>
+            {ov==='table'?<OTable orders={filtered} onSelect={setSel}/>:<Kanban orders={filtered} onUpdate={upd} onSelect={setSel}/>}
+          </div>}
+          {view==='products'&&<ProductsView/>}
+          {view==='pelanggan'&&<CustomersView orders={orders}/>}
+          {view==='laporan'&&<LaporanView orders={orders}/>}
+          {view==='settings'&&<div style={{background:'#fff',borderRadius:8,border:'1px solid #e5e7eb',padding:24,animation:'slideUp .25s ease'}}>
+            <div style={{fontSize:14,fontWeight:600,color:'#111',marginBottom:8}}>Pengaturan</div>
+            <div style={{fontSize:13,color:'#9ca3af'}}>Fitur pengaturan akan tersedia di versi berikutnya.</div>
+          </div>}
+        </main>
+      </div>
+      {sel&&<Drawer order={sel} onClose={()=>setSel(null)} onUpdate={upd}/>}
+    </div>);
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+  </script>
+</body>
+</html>

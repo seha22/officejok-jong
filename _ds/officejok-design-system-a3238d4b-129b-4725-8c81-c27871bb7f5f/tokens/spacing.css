@@ -1,0 +1,26 @@
+/* OfficeJok — Spacing & Shape Tokens */
+
+:root {
+  /* Spacing — 8px ladder (base unit: 4px) */
+  --space-xxxs:  4px;
+  --space-xxs:   8px;
+  --space-xs:    16px;
+  --space-sm:    24px;
+  --space-md:    32px;
+  --space-lg:    48px;
+  --space-xl:    64px;
+  --space-xxl:   96px;
+  --space-super: 128px;
+
+  /* Border Radius */
+  --rounded-none: 0px;
+  --rounded-xs:   2px;
+  --rounded-sm:   4px;
+  --rounded-md:   6px;
+  --rounded-lg:   8px;
+  --rounded-xl:   12px;
+  --rounded-full: 9999px;
+
+  /* Shadows */
+  --shadow-small: 0 4px 8px rgba(0, 0, 0, 0.1);
+}

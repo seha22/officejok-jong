@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail Produk — OfficeJok</title>
+  <link rel="stylesheet" href="_ds/officejok-design-system-a3238d4b-129b-4725-8c81-c27871bb7f5f/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/officejok-design-system-a3238d4b-129b-4725-8c81-c27871bb7f5f/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/officejok-design-system-a3238d4b-129b-4725-8c81-c27871bb7f5f/tokens/spacing.css">
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script src="_ds/officejok-design-system-a3238d4b-129b-4725-8c81-c27871bb7f5f/_ds_bundle.js"></script>
+  <script src="cart-utils.js"></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{background:var(--canvas);color:var(--ink);font-family:var(--font-sans);overflow-x:hidden}
+    a{color:inherit;text-decoration:none}
+    .oj-inner{max-width:1280px;margin:0 auto;padding:0 var(--space-xl)}
+    .oj-nl{transition:color .15s}.oj-nl:hover{color:var(--primary)!important}
+    .star-btn{background:none;border:none;cursor:pointer;font-size:24px;padding:2px;line-height:1;transition:transform .1s}.star-btn:hover{transform:scale(1.2)}
+    @media(max-width:768px){.oj-inner{padding:0 var(--space-sm)}}
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const DS = window.OfficeJokDesignSystem_a3238d;
+    const { Button, Badge, CTABand } = DS;
+
+    const NAV = [
+      {l:'Produk',h:'produk.html'},
+      {l:'Layanan',h:'layanan.html'},
+      {l:'Portfolio',h:'portfolio.html'},
+      {l:'Tentang Kami',h:'tentang-kami.html'},
+      {l:'FAQ',h:'faq.html'},
+      {l:'Kontak',h:'kontak.html'},
+    ];
+
+    const PRODUCTS = [
+      {id:'p0',brand:'Toyota',model:'Avanza / Veloz',material:'PU Leather',colors:['Hitam','Abu-abu','Coklat','Navy'],price:'Rp 1.200.000',priceNum:1200000,badge:'Populer',configs:[{label:'Veloz / Avanza 5-Seater (2 Baris)',price:'Rp 1.200.000',priceNum:1200000},{label:'Avanza 7-Seater (3 Baris)',price:'Rp 1.500.000',priceNum:1500000}],
+       specs:{garansi:'5 Tahun',pengerjaan:'3–4 Hari',material:'PU Leather Grade A',jahitan:'Double Stitch',ketebalan:'1.2mm',antiAir:'Ya',bahanBakar:'Tidak berlaku'}},
+      {id:'p1',brand:'Toyota',model:'Innova / Kijang',material:'Nappa Leather',colors:['Hitam','Coklat','Cream','Putih'],price:'Rp 2.400.000',priceNum:2400000,badge:'Premium',
+       specs:{garansi:'5 Tahun',pengerjaan:'4–5 Hari',material:'Nappa Leather Asli',jahitan:'Hand Stitch Premium',ketebalan:'1.5mm',antiAir:'Ya',bahanBakar:'Tidak berlaku'}},
+      {id:'p2',brand:'Toyota',model:'Alphard / Vellfire',material:'Nappa Leather',colors:['Hitam','Cream','Putih Gading'],price:'Rp 4.500.000',priceNum:4500000,badge:'Eksklusif',
+       specs:{garansi:'5 Tahun',pengerjaan:'5–7 Hari',material:'Nappa Leather Full Grain',jahitan:'Hand Stitch + Bordir',ketebalan:'1.8mm',antiAir:'Ya',bahanBakar:'Tidak berlaku'}},
+      {id:'p3',brand:'Honda',model:'CR-V / HR-V',material:'Suede Microfiber',colors:['Abu-abu','Hitam','Navy'],price:'Rp 1.500.000',priceNum:1500000,badge:'Sport',
+       specs:{garansi:'5 Tahun',pengerjaan:'3–4 Hari',material:'Suede Microfiber Premium',jahitan:'Double Stitch',ketebalan:'1.0mm',antiAir:'Tahan percikan',bahanBakar:'Tidak berlaku'}},
+      {id:'p4',brand:'Honda',model:'Jazz / City',material:'Fabric Artex',colors:['Hitam','Abu-abu','Biru','Merah'],price:'Rp 950.000',priceNum:950000,badge:'Comfort',
+       specs:{garansi:'5 Tahun',pengerjaan:'3 Hari',material:'Fabric Artex Breathable',jahitan:'Double Stitch',ketebalan:'0.8mm',antiAir:'Tahan percikan',bahanBakar:'Tidak berlaku'}},
+      {id:'p5',brand:'Mitsubishi',model:'Pajero / Xpander',material:'Carbon Leather',colors:['Hitam','Hitam-Merah'],price:'Rp 1.800.000',priceNum:1800000,badge:'Racing',
+       specs:{garansi:'5 Tahun',pengerjaan:'3–4 Hari',material:'Carbon Fiber Leather',jahitan:'Double Stitch + Red Line',ketebalan:'1.2mm',antiAir:'Ya',bahanBakar:'Tidak berlaku'}},
+      {id:'p6',brand:'BMW',model:'3 Series / 5 Series',material:'Nappa Leather',colors:['Putih','Hitam','Cream'],price:'Rp 3.200.000',priceNum:3200000,badge:'Luxury',
+       specs:{garansi:'5 Tahun',pengerjaan:'5–7 Hari',material:'Nappa Leather Premium',jahitan:'Hand Stitch BMW Style',ketebalan:'1.6mm',antiAir:'Ya',bahanBakar:'Tidak berlaku'}},
+      {id:'p7',brand:'Mercedes',model:'GLC / C-Class',material:'Nappa Leather',colors:['Cream','Hitam','Coklat Tua'],price:'Rp 3.800.000',priceNum:3800000,badge:'Luxury',
+       specs:{garansi:'5 Tahun',pengerjaan:'5–7 Hari',material:'Nappa Full Grain Premium',jahitan:'Hand Stitch + Diamond',ketebalan:'1.8mm',antiAir:'Ya',bahanBakar:'Tidak berlaku'}},
+      {id:'p8',brand:'Toyota',model:'Fortuner / Rush',material:'PU Leather',colors:['Hitam','Maroon','Abu-abu'],price:'Rp 1.600.000',priceNum:1600000,badge:'',configs:[{label:'Rush 5-Seater (2 Baris)',price:'Rp 1.600.000',priceNum:1600000},{label:'Fortuner 7-Seater (3 Baris)',price:'Rp 2.300.000',priceNum:2300000}],
+       specs:{garansi:'5 Tahun',pengerjaan:'3–4 Hari',material:'PU Leather Grade A',jahitan:'Double Stitch',ketebalan:'1.2mm',antiAir:'Ya',bahanBakar:'Tidak berlaku'}},
+      {id:'p9',brand:'Daihatsu',model:'Terios / Xenia',material:'Fabric Artex',colors:['Hitam','Abu-abu','Navy'],price:'Rp 980.000',priceNum:980000,badge:'',configs:[{label:'Xenia 5-Seater (2 Baris)',price:'Rp 980.000',priceNum:980000},{label:'Terios 7-Seater (3 Baris)',price:'Rp 1.250.000',priceNum:1250000}],
+       specs:{garansi:'5 Tahun',pengerjaan:'3 Hari',material:'Fabric Artex Breathable',jahitan:'Double Stitch',ketebalan:'0.8mm',antiAir:'Tahan percikan',bahanBakar:'Tidak berlaku'}},
+      {id:'p10',brand:'Mitsubishi',model:'Outlander / Eclipse',material:'Suede Microfiber',colors:['Hitam','Abu-abu Gelap'],price:'Rp 1.700.000',priceNum:1700000,badge:'Sport',
+       specs:{garansi:'5 Tahun',pengerjaan:'3–4 Hari',material:'Suede Microfiber Anti-slip',jahitan:'Double Stitch',ketebalan:'1.0mm',antiAir:'Tahan percikan',bahanBakar:'Tidak berlaku'}},
+      {id:'p11',brand:'Honda',model:'Civic / Accord',material:'Carbon Leather',colors:['Hitam','Hitam-Merah','Hitam-Putih'],price:'Rp 1.450.000',priceNum:1450000,badge:'Sport',
+       specs:{garansi:'5 Tahun',pengerjaan:'3–4 Hari',material:'Carbon Fiber Leather',jahitan:'Double Stitch Sport',ketebalan:'1.2mm',antiAir:'Ya',bahanBakar:'Tidak berlaku'}},
+    ];
+
+    const SEED_REVIEWS = {
+      p0:[{name:'Ahmad F.',rating:5,comment:'Kualitasnya bagus banget. Jahitan rapi, material terasa premium. Avanza saya jadi terlihat lebih mewah!',date:'2025-03-10'},
+          {name:'Sari W.',rating:5,comment:'Sudah 6 bulan terpasang, kondisi masih sempurna. Sangat puas dengan hasilnya.',date:'2025-01-22'}],
+      p1:[{name:'Budi S.',rating:5,comment:'Nappa leather-nya benar-benar lembut. Innova saya sekarang terasa seperti mobil premium.',date:'2025-02-14'}],
+      p2:[{name:'Rina P.',rating:5,comment:'Alphard sudah premium, joknya makin sempurna. Bordir nama keluarga kami terlihat elegan.',date:'2025-04-01'}],
+      p3:[{name:'Dian K.',rating:4,comment:'Sporty banget! Microfiber-nya lembut dan anti-slip. Cocok untuk gaya berkendara aktif.',date:'2025-02-28'}],
+      p5:[{name:'Roni D.',rating:5,comment:'Carbon leather-nya keren! Pajero saya jadi kelihatan lebih garang dan maskulin.',date:'2025-03-20'}],
+      p6:[{name:'Alex M.',rating:5,comment:'Kualitas setara OEM BMW. Jahitannya presisi dan material terasa mewah.',date:'2025-01-30'}],
+      p7:[{name:'Maya L.',rating:5,comment:'Diamond stitch-nya indah sekali. Persis seperti interior mobil mewah Eropa.',date:'2025-04-10'}],
+    };
+
+    function getIdx(){
+      const p=new URLSearchParams(location.search);
+      const idx=parseInt(p.get('idx')||'0',10);
+      return Math.min(Math.max(idx,0),PRODUCTS.length-1);
+    }
+
+    function materialHue(m){
+      if(m==='Nappa Leather')return 20;
+      if(m==='Carbon Leather')return 0;
+      if(m==='Suede Microfiber')return 210;
+      if(m==='Fabric Artex')return 140;
+      return 0;
+    }
+
+    function Stars({rating,size=16}){
+      return(<span style={{fontSize:size,letterSpacing:2,color:'var(--primary)'}}>
+        {'★'.repeat(rating)}{'☆'.repeat(5-rating)}
+      </span>);
+    }
+
+    function SearchBar(){
+      const [q,setQ]=React.useState(()=>{try{return new URLSearchParams(location.search).get('q')||'';}catch{return '';}});
+      const sub=(e)=>{e.preventDefault();if(q.trim())location.href=`produk.html?q=${encodeURIComponent(q.trim())}`;};      
+      return(
+        <form onSubmit={sub} className="ojsb" style={{display:'flex',alignItems:'center',background:'var(--canvas-elevated)',border:'1px solid var(--hairline)',height:36,maxWidth:240,flex:'0 1 240px'}}>
+          <button type="submit" style={{background:'none',border:'none',cursor:'pointer',padding:'0 10px',display:'flex',alignItems:'center',color:'var(--muted)',flexShrink:0}}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          </button>
+          <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Cari produk..." style={{flex:1,height:'100%',background:'none',border:'none',outline:'none',color:'var(--ink)',fontFamily:'var(--font-sans)',fontSize:12,minWidth:0,padding:'0 8px 0 0'}}/>
+        </form>
+      );
+    }
+
+    function UserBtn(){
+      const [open,setOpen]=React.useState(false);
+      const ref=React.useRef(null);
+      React.useEffect(()=>{
+        if(!open)return;
+        const h=(e)=>{if(ref.current&&!ref.current.contains(e.target))setOpen(false);};
+        document.addEventListener('mousedown',h);
+        return()=>document.removeEventListener('mousedown',h);
+      },[open]);
+      return(
+        <div ref={ref} style={{position:'relative',flexShrink:0}}>
+          <button onClick={()=>setOpen(o=>!o)} style={{width:40,height:40,background:'none',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',color:open?'var(--primary)':'var(--ink)'}}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </button>
+          {open&&(
+            <div style={{position:'absolute',top:'calc(100% + 12px)',right:0,width:280,background:'var(--canvas-elevated)',border:'1px solid var(--hairline)',padding:'var(--space-md)',zIndex:150,boxShadow:'0 8px 32px rgba(0,0,0,0.5)'}}>
+              <div style={{fontSize:'var(--fs-display-md)',fontWeight:500,color:'var(--ink)',letterSpacing:'var(--ls-display-md)',marginBottom:'var(--space-xxs)'}}>Selamat Datang</div>
+              <div style={{fontSize:'var(--fs-body-sm)',color:'var(--body)',marginBottom:'var(--space-md)'}}>Kelola Keranjang &amp; Pesanan Anda</div>
+              <div style={{height:1,background:'var(--hairline)',marginBottom:'var(--space-md)'}}/>
+              <div style={{display:'flex',gap:'var(--space-xs)',marginBottom:'var(--space-sm)'}}>
+                <button style={{flex:1,height:44,background:'var(--primary)',color:'#fff',border:'none',fontFamily:'var(--font-sans)',fontSize:'var(--fs-button)',fontWeight:700,letterSpacing:'var(--ls-button)',textTransform:'uppercase',cursor:'pointer'}}>Masuk</button>
+                <button style={{flex:1,height:44,background:'transparent',color:'var(--ink)',border:'1px solid var(--hairline)',fontFamily:'var(--font-sans)',fontSize:'var(--fs-button)',fontWeight:700,letterSpacing:'var(--ls-button)',textTransform:'uppercase',cursor:'pointer'}}>Daftar</button>
+              </div>
+              <a href="kontak.html" style={{fontSize:10,fontWeight:600,letterSpacing:'1px',textTransform:'uppercase',color:'var(--muted)'}}>Hubungi Kami</a>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function CartBtn(){
+      const [cnt,setCnt]=React.useState(()=>{try{const c=JSON.parse(localStorage.getItem('oj_cart')||'[]');return c.reduce((a,i)=>a+(i.qty||1),0);}catch{return 0;}});
+      React.useEffect(()=>{const h=()=>{try{const c=JSON.parse(localStorage.getItem('oj_cart')||'[]');setCnt(c.reduce((a,i)=>a+(i.qty||1),0));}catch{}};window.addEventListener('ojcart',h);return()=>window.removeEventListener('ojcart',h);},[]);
+      return(
+        <a href="keranjang.html" style={{position:'relative',display:'inline-flex',alignItems:'center',justifyContent:'center',width:40,height:40,color:'var(--ink)',flexShrink:0}}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+          {cnt>0&&<span style={{position:'absolute',top:2,right:2,minWidth:16,height:16,borderRadius:9999,background:'var(--primary)',color:'#fff',fontSize:9,fontWeight:700,display:'flex',alignItems:'center',justifyContent:'center',padding:'0 3px'}}>{cnt>9?'9+':cnt}</span>}
+        </a>
+      );
+    }
+
+    function SiteNav({cur=''}){
+      const [op,setOp]=React.useState(false);
+      return(<>
+        <nav style={{position:'fixed',top:0,left:0,right:0,zIndex:100,height:64,display:'flex',alignItems:'center',padding:'0 var(--space-xl)',boxSizing:'border-box',fontFamily:'var(--font-sans)',background:'var(--canvas)',borderBottom:'1px solid var(--hairline)'}}>
+          <a href="index.html" style={{fontWeight:700,fontSize:13,letterSpacing:'2.5px',textTransform:'uppercase',color:'var(--primary)',flexShrink:0}}>OfficeJok</a>
+          <div className="ojdl" style={{display:'flex',gap:'var(--space-md)',flex:1,justifyContent:'center'}}>
+            {NAV.map(n=><a key={n.h} href={n.h} className="oj-nl" style={{fontSize:'var(--fs-nav)',fontWeight:600,letterSpacing:'var(--ls-nav)',textTransform:'uppercase',color:cur===n.h?'var(--primary)':'var(--ink)'}}>{n.l}</a>)}
+          </div>
+          <div style={{display:'flex',gap:4,alignItems:'center',flexShrink:0}}>
+            <SearchBar/>
+            <CartBtn/>
+            <UserBtn/>
+            <button onClick={()=>setOp(true)} className="ojhb" style={{background:'none',border:'none',color:'var(--ink)',fontSize:22,cursor:'pointer',padding:4,lineHeight:1}}>☰</button>
+          </div>
+        </nav>
+        {op&&<div style={{position:'fixed',inset:0,zIndex:200,background:'var(--canvas)',display:'flex',flexDirection:'column',padding:'var(--space-xl)',fontFamily:'var(--font-sans)'}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'var(--space-xl)'}}>
+            <span style={{fontWeight:700,fontSize:13,letterSpacing:'2.5px',textTransform:'uppercase',color:'var(--primary)'}}>OfficeJok</span>
+            <button onClick={()=>setOp(false)} style={{background:'none',border:'none',color:'var(--ink)',fontSize:24,cursor:'pointer'}}>✕</button>
+          </div>
+          {[{l:'Beranda',h:'index.html'},...NAV,{l:'Keranjang',h:'keranjang.html'}].map(n=><a key={n.h} href={n.h} style={{fontSize:'var(--fs-display-md)',fontWeight:500,color:'var(--ink)',padding:'var(--space-sm) 0',borderBottom:'1px solid var(--hairline)',display:'block'}}>{n.l}</a>)}
+          <a href="https://wa.me/6281234567890" style={{marginTop:'var(--space-xl)',height:48,background:'var(--primary)',color:'#fff',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:700,fontSize:'var(--fs-button)',letterSpacing:'var(--ls-button)',textTransform:'uppercase'}}>Hubungi via WhatsApp</a>
+        </div>}
+        <style>{`@media(max-width:900px){.ojdl,.ojsb{display:none!important}}@media(min-width:901px){.ojhb{display:none!important}}`}</style>
+      </>);
+    }
+
+    function SiteFooter(){
+      const {Footer}=window.OfficeJokDesignSystem_a3238d;
+      return React.createElement(Footer,{brandName:'OfficeJok',columns:[
+        {heading:'Produk',links:['Kulit Premium','Sport Edition','Fabric Comfort','Full Custom']},
+        {heading:'Layanan',links:['Pembuatan Custom','Jasa Pemasangan','Konsultasi Material','Perbaikan Jok']},
+        {heading:'Informasi',links:['Tentang Kami','Portfolio','FAQ','Garansi Produk']},
+        {heading:'Kontak',links:['0812-3456-7890','info@officejok.id','Senin–Sabtu 08–17 WIB']},
+      ]});
+    }
+
+    function WAFAB(){
+      return(<a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" style={{position:'fixed',bottom:28,right:28,zIndex:90,width:56,height:56,borderRadius:'50%',background:'#25D366',display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 4px 20px rgba(0,0,0,0.4)'}}>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      </a>);
+    }
+
+    function Toast({msg,onDone}){
+      React.useEffect(()=>{const t=setTimeout(onDone,2200);return()=>clearTimeout(t);},[]);
+      return(<div style={{position:'fixed',bottom:96,left:'50%',transform:'translateX(-50%)',background:'var(--canvas-elevated)',border:'1px solid var(--primary)',color:'var(--ink)',padding:'10px 24px',fontFamily:'var(--font-sans)',fontSize:'var(--fs-caption-upper)',fontWeight:600,letterSpacing:'var(--ls-caption-upper)',textTransform:'uppercase',zIndex:300,display:'flex',alignItems:'center',gap:10,boxShadow:'0 8px 32px rgba(0,0,0,0.4)',animation:'fadeInUp .25s ease',whiteSpace:'nowrap'}}>
+        <span style={{color:'var(--primary)'}}>✓</span>{msg}
+        <style>{`@keyframes fadeInUp{from{opacity:0;transform:translateX(-50%) translateY(12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}`}</style>
+      </div>);
+    }
+
+    function ReviewForm({productId,onSubmit}){
+      const [name,setName]=React.useState('');
+      const [rating,setRating]=React.useState(5);
+      const [comment,setComment]=React.useState('');
+      const [hover,setHover]=React.useState(null);
+
+      const handleSubmit=(e)=>{
+        e.preventDefault();
+        if(!name.trim()||!comment.trim())return;
+        const review={productId,name:name.trim(),rating,comment:comment.trim(),date:new Date().toISOString().split('T')[0]};
+        try{
+          const existing=JSON.parse(localStorage.getItem('oj_reviews')||'[]');
+          localStorage.setItem('oj_reviews',JSON.stringify([review,...existing]));
+        }catch{}
+        onSubmit(review);
+        setName('');setComment('');setRating(5);
+      };
+
+      const labelSt={fontSize:'var(--fs-caption-upper)',fontWeight:600,letterSpacing:'var(--ls-caption-upper)',textTransform:'uppercase',color:'var(--muted)',marginBottom:8,display:'block'};
+      const inputSt={width:'100%',height:44,padding:'0 12px',background:'var(--canvas)',border:'1px solid var(--hairline)',color:'var(--ink)',fontFamily:'var(--font-sans)',fontSize:'var(--fs-body-md)',outline:'none',borderRadius:'var(--rounded-sm)',boxSizing:'border-box'};
+
+      return(
+        <form onSubmit={handleSubmit} style={{background:'var(--canvas-elevated)',border:'1px solid var(--hairline)',padding:'var(--space-lg)',marginTop:'var(--space-xl)'}}>
+          <div style={{fontSize:'var(--fs-display-md)',fontWeight:500,color:'var(--ink)',letterSpacing:'var(--ls-display-md)',marginBottom:'var(--space-md)'}}>Tulis Ulasan</div>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:'var(--space-sm)',marginBottom:'var(--space-sm)'}}>
+            <div><label style={labelSt}>Nama</label><input style={inputSt} required placeholder="Nama Anda" value={name} onChange={e=>setName(e.target.value)}/></div>
+            <div>
+              <label style={labelSt}>Rating</label>
+              <div style={{display:'flex',gap:4,alignItems:'center',height:44}}>
+                {[1,2,3,4,5].map(s=>(
+                  <button key={s} type="button" className="star-btn" onMouseEnter={()=>setHover(s)} onMouseLeave={()=>setHover(null)} onClick={()=>setRating(s)} style={{fontSize:28,color:s<=(hover||rating)?'var(--primary)':'var(--hairline)',background:'none',border:'none',cursor:'pointer',padding:'0 1px',lineHeight:1}}>★</button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div style={{marginBottom:'var(--space-md)'}}>
+            <label style={labelSt}>Ulasan</label>
+            <textarea required placeholder="Ceritakan pengalaman Anda..." value={comment} onChange={e=>setComment(e.target.value)} style={{width:'100%',minHeight:100,padding:'10px 12px',background:'var(--canvas)',border:'1px solid var(--hairline)',color:'var(--ink)',fontFamily:'var(--font-sans)',fontSize:'var(--fs-body-md)',outline:'none',borderRadius:'var(--rounded-sm)',resize:'vertical',boxSizing:'border-box',lineHeight:'var(--lh-body)'}}/>
+          </div>
+          <button type="submit" style={{height:44,padding:'0 28px',background:'var(--primary)',color:'#fff',border:'none',fontFamily:'var(--font-sans)',fontSize:'var(--fs-button)',fontWeight:700,letterSpacing:'var(--ls-button)',textTransform:'uppercase',cursor:'pointer'}}>Kirim Ulasan</button>
+        </form>
+      );
+    }
+
+    function ProductDetailPage(){
+      const idx=getIdx();
+      const p=PRODUCTS[idx];
+      const hue=materialHue(p.material);
+
+      const [selColor,setSelColor]=React.useState(p.colors[0]);
+      const [selConfig,setSelConfig]=React.useState(p.configs?p.configs[0]:null);
+      const [tab,setTab]=React.useState('specs');
+      const [toast,setToast]=React.useState(null);
+
+      const currentPrice=selConfig?selConfig.price:p.price;
+      const currentPriceNum=selConfig?selConfig.priceNum:p.priceNum;
+
+      // Reviews: seed + localStorage user reviews for this product
+      const [reviews,setReviews]=React.useState(()=>{
+        const seed=SEED_REVIEWS[p.id]||[];
+        try{
+          const all=JSON.parse(localStorage.getItem('oj_reviews')||'[]');
+          return [...seed,...all.filter(r=>r.productId===p.id)];
+        }catch{return seed;}
+      });
+
+      const avgRating=reviews.length?Math.round(reviews.reduce((a,r)=>a+r.rating,0)/reviews.length):0;
+
+      const addToCart=()=>{
+        window.OJCart.add({id:p.id+'_'+selColor+(selConfig?'_'+selConfig.label:''),brand:p.brand,model:p.model+(selConfig?' — '+selConfig.label:''),material:p.material,color:selColor,price:currentPrice,priceNum:currentPriceNum});
+        setToast(`${p.model} ditambahkan ke keranjang`);
+      };
+
+      const buyNow=()=>{
+        window.OJCart.add({id:p.id+'_'+selColor+(selConfig?'_'+selConfig.label:''),brand:p.brand,model:p.model+(selConfig?' — '+selConfig.label:''),material:p.material,color:selColor,price:currentPrice,priceNum:currentPriceNum});
+        window.location.href='keranjang.html';
+      };
+
+      const waMsg=`Halo OfficeJok! Saya tertarik dengan sarung jok ${p.material} untuk ${p.brand} ${p.model} warna ${selColor}. Bisa minta penawaran?`;
+
+      return(<>
+        {/* Breadcrumb */}
+        <div style={{paddingTop:'calc(64px + var(--space-md))',paddingBottom:'var(--space-sm)',borderBottom:'1px solid var(--hairline)'}}>
+          <div className="oj-inner">
+            <div style={{display:'flex',gap:'var(--space-xs)',alignItems:'center',fontSize:'var(--fs-caption)',color:'var(--muted)'}}>
+              <a href="produk.html" style={{color:'var(--muted)'}}>Produk</a>
+              <span>/</span>
+              <span style={{color:'var(--ink)'}}>{p.brand} {p.model}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Product hero — split layout */}
+        <section style={{padding:'var(--space-xl) 0',background:'var(--canvas)'}}>
+          <div className="oj-inner">
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:'var(--space-xxl)',alignItems:'start'}}>
+              {/* Visual */}
+              <div>
+                <div style={{aspectRatio:'4/3',background:`linear-gradient(135deg,hsl(${hue},20%,10%),hsl(${hue},${p.material==='Nappa Leather'?25:12}%,${p.material==='Nappa Leather'?18:15}%))`,border:'1px solid var(--hairline)',position:'relative',overflow:'hidden',display:'flex',alignItems:'center',justifyContent:'center'}}>
+                  {/* Texture overlay */}
+                  <div style={{position:'absolute',inset:0,backgroundImage:p.material==='Carbon Leather'?'repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0,rgba(255,255,255,.03) 2px,transparent 2px,transparent 8px),repeating-linear-gradient(-45deg,rgba(255,255,255,.03) 0,rgba(255,255,255,.03) 2px,transparent 2px,transparent 8px)':p.material==='Fabric Artex'?'repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0,rgba(255,255,255,.02) 2px,transparent 2px,transparent 6px)':'none'}}/>
+                  <div style={{textAlign:'center',position:'relative',zIndex:1}}>
+                    <div style={{fontSize:'var(--fs-caption-upper)',fontWeight:600,letterSpacing:'var(--ls-caption-upper)',textTransform:'uppercase',color:'rgba(255,255,255,.35)',marginBottom:8}}>{p.material}</div>
+                    <div style={{fontSize:40,fontWeight:700,color:'rgba(255,255,255,.1)',letterSpacing:'-3px',lineHeight:1}}>OJ</div>
+                  </div>
+                  {p.badge&&<div style={{position:'absolute',top:16,left:16}}><Badge variant="primary">{p.badge}</Badge></div>}
+                  <div style={{position:'absolute',bottom:16,right:16,fontSize:'var(--fs-caption-upper)',fontWeight:600,letterSpacing:'1px',textTransform:'uppercase',color:'rgba(255,255,255,.4)',fontSize:10}}>FOTO SEGERA HADIR</div>
+                </div>
+                {/* Thumbnails — material swatches */}
+                <div style={{display:'flex',gap:8,marginTop:'var(--space-sm)'}}>
+                  {[0,1,2].map(v=>(
+                    <div key={v} style={{flex:1,aspectRatio:'4/3',background:`linear-gradient(135deg,hsl(${hue+v*10},${15+v*3}%,${10+v*4}%),hsl(${hue},10%,${18+v*3}%))`,border:`1px solid ${v===0?'var(--primary)':'var(--hairline)'}`,cursor:'pointer'}}/>
+                  ))}
+                </div>
+              </div>
+
+              {/* Info */}
+              <div style={{display:'flex',flexDirection:'column',gap:'var(--space-md)'}}>
+                <div>
+                  <div style={{fontSize:'var(--fs-caption-upper)',fontWeight:600,letterSpacing:'var(--ls-caption-upper)',textTransform:'uppercase',color:'var(--muted)',marginBottom:'var(--space-xxs)'}}>{p.brand}</div>
+                  <h1 style={{fontSize:'clamp(28px,3.5vw,48px)',fontWeight:500,letterSpacing:'var(--ls-display-xl)',lineHeight:'var(--lh-display-xl)',color:'var(--ink)',marginBottom:'var(--space-xs)'}}>{p.model}</h1>
+                  <div style={{display:'flex',gap:'var(--space-xs)',alignItems:'center',flexWrap:'wrap'}}>
+                    <Badge variant="dark">{p.material}</Badge>
+                    {p.badge&&<Badge variant="primary">{p.badge}</Badge>}
+                    {reviews.length>0&&<div style={{display:'flex',alignItems:'center',gap:6}}>
+                      <Stars rating={avgRating} size={14}/>
+                      <span style={{fontSize:'var(--fs-caption)',color:'var(--muted)'}}>{reviews.length} ulasan</span>
+                    </div>}
+                  </div>
+                </div>
+
+                {/* Color selector */}
+                <div>
+                  <div style={{fontSize:'var(--fs-caption-upper)',fontWeight:600,letterSpacing:'var(--ls-caption-upper)',textTransform:'uppercase',color:'var(--muted)',marginBottom:'var(--space-xs)'}}>Pilih Warna: <span style={{color:'var(--ink)'}}>{selColor}</span></div>
+                  <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+                    {p.colors.map(c=>{
+                      const colorMap={'Hitam':'#1a1a1a','Abu-abu':'#6b6b6b','Abu-abu Gelap':'#3d3d3d','Coklat':'#5c3d1e','Navy':'#1a2e4a','Cream':'#f0e6d3','Putih':'#f5f5f5','Putih Gading':'#ede8df','Maroon':'#4a1020','Hitam-Merah':'linear-gradient(135deg,#1a1a1a 50%,#da291c 50%)','Hitam-Putih':'linear-gradient(135deg,#1a1a1a 50%,#f0f0f0 50%)','Coklat Tua':'#3d2409','Biru':'#1a4a8a','Merah':'#8a1a1a'};
+                      const bg=colorMap[c]||'#666';
+                      return(
+                        <button key={c} onClick={()=>setSelColor(c)} title={c} style={{width:36,height:36,background:bg,border:`2px solid ${selColor===c?'var(--primary)':'var(--hairline)'}`,cursor:'pointer',outline:'none',padding:0,transition:'border-color .15s'}}/>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Config selector */}
+                {p.configs&&(
+                  <div>
+                    <div style={{fontSize:'var(--fs-caption-upper)',fontWeight:600,letterSpacing:'var(--ls-caption-upper)',textTransform:'uppercase',color:'var(--muted)',marginBottom:'var(--space-xs)'}}>Konfigurasi Kursi</div>
+                    <div style={{display:'flex',flexDirection:'column',gap:'var(--space-xxs)'}}>
+                      {p.configs.map(cfg=>(
+                        <button key={cfg.label} onClick={()=>setSelConfig(cfg)} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'var(--space-sm) var(--space-md)',border:`1px solid ${selConfig&&selConfig.label===cfg.label?'var(--primary)':'var(--hairline)'}`,background:selConfig&&selConfig.label===cfg.label?'rgba(218,41,28,0.06)':'var(--canvas-elevated)',color:'var(--ink)',fontFamily:'var(--font-sans)',cursor:'pointer',textAlign:'left',transition:'border-color .15s,background .15s'}}>
+                          <div style={{display:'flex',alignItems:'center',gap:10}}>
+                            <div style={{width:16,height:16,borderRadius:'50%',border:`2px solid ${selConfig&&selConfig.label===cfg.label?'var(--primary)':'var(--hairline)'}`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                              {selConfig&&selConfig.label===cfg.label&&<div style={{width:8,height:8,borderRadius:'50%',background:'var(--primary)'}}/>}
+                            </div>
+                            <span style={{fontSize:'var(--fs-body-md)',fontWeight:500}}>{cfg.label}</span>
+                          </div>
+                          <span style={{fontSize:'var(--fs-body-md)',fontWeight:700,color:selConfig&&selConfig.label===cfg.label?'var(--primary)':'var(--ink)',flexShrink:0,marginLeft:12}}>{cfg.price}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Price */}
+                <div style={{padding:'var(--space-md)',border:'1px solid var(--hairline)',background:'var(--canvas-elevated)'}}>
+                  <div style={{fontSize:'var(--fs-caption-upper)',fontWeight:600,letterSpacing:'var(--ls-caption-upper)',textTransform:'uppercase',color:'var(--muted)',marginBottom:4}}>{p.configs?'Harga Terpilih':'Harga'}</div>
+                  <div style={{fontSize:'clamp(24px,3vw,40px)',fontWeight:700,color:'var(--ink)',letterSpacing:'-1px'}}>{currentPrice}</div>
+                  <div style={{fontSize:'var(--fs-caption)',color:'var(--muted)',marginTop:4}}>Harga final. Termasuk pemasangan (Jabodetabek).</div>
+                </div>
+
+                {/* CTAs */}
+                <div style={{display:'flex',gap:'var(--space-xs)',flexWrap:'wrap'}}>
+                  <button onClick={addToCart} style={{flex:1,minWidth:160,height:48,background:'var(--primary)',color:'#fff',border:'none',fontFamily:'var(--font-sans)',fontSize:'var(--fs-button)',fontWeight:700,letterSpacing:'var(--ls-button)',textTransform:'uppercase',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',gap:8}}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+                    Tambah ke Keranjang
+                  </button>
+                  <button onClick={buyNow} style={{flex:1,minWidth:160,height:48,background:'transparent',color:'var(--ink)',border:'1px solid var(--hairline)',fontFamily:'var(--font-sans)',fontSize:11,fontWeight:700,letterSpacing:'1.4px',textTransform:'uppercase',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',gap:8}}>
+                    Beli Sekarang
+                  </button>
+                </div>
+
+                {/* Trust badges */}
+                <div style={{display:'flex',gap:'var(--space-md)',paddingTop:'var(--space-sm)',borderTop:'1px solid var(--hairline)',flexWrap:'wrap'}}>
+                  {[['✓','Garansi 5 Tahun'],['✓','Material Asli'],['✓','Pasang di Tempat']].map(([ic,lb])=>(
+                    <div key={lb} style={{fontSize:10,fontWeight:600,letterSpacing:'1px',textTransform:'uppercase',color:'var(--body)',display:'flex',alignItems:'center',gap:6}}>
+                      <span style={{color:'var(--primary)'}}>{ic}</span>{lb}
+                    </div>
+                  ))}
+                </div>
+
+                {/* Payment methods */}
+                <div style={{paddingTop:'var(--space-sm)',borderTop:'1px solid var(--hairline)'}}>
+                  <div style={{fontSize:10,fontWeight:600,letterSpacing:'1px',textTransform:'uppercase',color:'var(--muted)',marginBottom:'var(--space-xs)'}}>Metode Pembayaran</div>
+                  <div style={{display:'flex',gap:'var(--space-xs)',flexWrap:'wrap',alignItems:'center'}}>
+                    {['BCA','Mandiri','BNI','BRI','QRIS'].map(m=>(
+                      <div key={m} style={{padding:'3px 10px',border:'1px solid var(--hairline)',fontSize:10,fontWeight:700,letterSpacing:'1px',color:'var(--muted)',background:'var(--canvas-elevated)'}}>{m}</div>
+                    ))}
+                    <div style={{fontSize:10,color:'var(--muted)',fontWeight:600}}>• Cicilan 0%</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Tabs: Spesifikasi / Ulasan */}
+        <section style={{background:'var(--canvas)',borderTop:'1px solid var(--hairline)'}}>
+          <div className="oj-inner">
+            {/* Tab bar */}
+            <div style={{display:'flex',borderBottom:'1px solid var(--hairline)'}}>
+              {[['specs','Spesifikasi'],['reviews',`Ulasan (${reviews.length})`]].map(([k,l])=>(
+                <button key={k} onClick={()=>setTab(k)} style={{padding:'var(--space-sm) var(--space-md)',background:'none',border:'none',borderBottom:`2px solid ${tab===k?'var(--primary)':'transparent'}`,color:tab===k?'var(--primary)':'var(--body)',fontFamily:'var(--font-sans)',fontSize:'var(--fs-caption-upper)',fontWeight:600,letterSpacing:'var(--ls-caption-upper)',textTransform:'uppercase',cursor:'pointer',marginBottom:-1,transition:'color .15s'}}>
+                  {l}
+                </button>
+              ))}
+            </div>
+
+            {/* Specs tab */}
+            {tab==='specs'&&(
+              <div style={{padding:'var(--space-xl) 0'}}>
+                <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(200px,1fr))',gap:0,border:'1px solid var(--hairline)'}}>
+                  {Object.entries(p.specs).filter(([k])=>k!=='bahanBakar').map(([k,v],i)=>{
+                    const labels={garansi:'Garansi',pengerjaan:'Estimasi Pengerjaan',material:'Material',jahitan:'Tipe Jahitan',ketebalan:'Ketebalan',antiAir:'Anti Air',bahanBakar:'Bahan Bakar'};
+                    return(
+                      <div key={k} style={{padding:'var(--space-md)',borderRight:i%2===0?'1px solid var(--hairline)':'none',borderBottom:'1px solid var(--hairline)'}}>
+                        <div style={{fontSize:'var(--fs-caption-upper)',fontWeight:600,letterSpacing:'var(--ls-caption-upper)',textTransform:'uppercase',color:'var(--muted)',marginBottom:6}}>{labels[k]||k}</div>
+                        <div style={{fontSize:'var(--fs-title-sm)',fontWeight:600,color:'var(--ink)'}}>{v}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Reviews tab */}
+            {tab==='reviews'&&(
+              <div style={{padding:'var(--space-xl) 0'}}>
+                {reviews.length>0&&(
+                  <div style={{marginBottom:'var(--space-xl)'}}>
+                    {/* Rating summary */}
+                    <div style={{display:'flex',gap:'var(--space-xl)',alignItems:'center',marginBottom:'var(--space-xl)',padding:'var(--space-lg)',border:'1px solid var(--hairline)',background:'var(--canvas-elevated)'}}>
+                      <div style={{textAlign:'center'}}>
+                        <div style={{fontSize:64,fontWeight:700,color:'var(--ink)',lineHeight:1,letterSpacing:'-3px'}}>{avgRating}</div>
+                        <Stars rating={avgRating} size={20}/>
+                        <div style={{fontSize:'var(--fs-caption)',color:'var(--muted)',marginTop:4}}>{reviews.length} ulasan</div>
+                      </div>
+                      <div style={{flex:1}}>
+                        {[5,4,3,2,1].map(s=>{
+                          const cnt=reviews.filter(r=>r.rating===s).length;
+                          return(
+                            <div key={s} style={{display:'flex',gap:'var(--space-xs)',alignItems:'center',marginBottom:6}}>
+                              <span style={{fontSize:'var(--fs-caption)',color:'var(--muted)',width:8}}>{s}</span>
+                              <span style={{color:'var(--primary)',fontSize:11}}>★</span>
+                              <div style={{flex:1,height:6,background:'var(--hairline)',position:'relative'}}>
+                                <div style={{position:'absolute',left:0,top:0,bottom:0,background:'var(--primary)',width:reviews.length?`${(cnt/reviews.length)*100}%`:'0%',transition:'width .3s ease'}}/>
+                              </div>
+                              <span style={{fontSize:'var(--fs-caption)',color:'var(--muted)',width:16,textAlign:'right'}}>{cnt}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Review cards */}
+                    <div style={{display:'flex',flexDirection:'column',gap:'var(--space-sm)'}}>
+                      {reviews.map((r,i)=>(
+                        <div key={i} style={{padding:'var(--space-md)',border:'1px solid var(--hairline)',background:'var(--canvas-elevated)'}}>
+                          <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:'var(--space-xs)'}}>
+                            <div style={{display:'flex',gap:'var(--space-xs)',alignItems:'center'}}>
+                              <div style={{width:36,height:36,borderRadius:'50%',background:'var(--primary)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:14,fontWeight:700,color:'#fff',flexShrink:0}}>{r.name[0]}</div>
+                              <div>
+                                <div style={{fontSize:'var(--fs-title-sm)',fontWeight:600,color:'var(--ink)'}}>{r.name}</div>
+                                <Stars rating={r.rating} size={12}/>
+                              </div>
+                            </div>
+                            <span style={{fontSize:'var(--fs-caption)',color:'var(--muted)'}}>{r.date}</span>
+                          </div>
+                          <p style={{fontSize:'var(--fs-body-md)',color:'var(--body)',lineHeight:'var(--lh-body)',fontStyle:'italic'}}>"{r.comment}"</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <ReviewForm productId={p.id} onSubmit={(rev)=>{
+                  setReviews(prev=>[rev,...prev]);
+                  setToast('Ulasan berhasil ditambahkan!');
+                }}/>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Related products */}
+        <section style={{background:'var(--canvas-elevated)',padding:'var(--space-super) 0',borderTop:'1px solid var(--hairline)'}}>
+          <div className="oj-inner">
+            <div style={{fontSize:'var(--fs-caption-upper)',fontWeight:600,letterSpacing:'var(--ls-caption-upper)',textTransform:'uppercase',color:'var(--muted)',marginBottom:'var(--space-xs)'}}>Produk Lainnya</div>
+            <h2 style={{fontSize:'var(--fs-display-xl)',fontWeight:500,letterSpacing:'var(--ls-display-xl)',color:'var(--ink)',marginBottom:'var(--space-lg)'}}>Pilihan Lain untuk Kendaraan Anda</h2>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(220px,1fr))',gap:'var(--space-sm)'}}>
+              {PRODUCTS.filter((_,i)=>i!==idx).slice(0,4).map((rp,i)=>(
+                <a key={i} href={`produk-detail.html?idx=${PRODUCTS.indexOf(rp)}`} style={{display:'block',border:'1px solid var(--hairline)',background:'var(--canvas)',overflow:'hidden',transition:'transform .2s'}}>
+                  <div style={{aspectRatio:'4/3',background:`linear-gradient(135deg,hsl(${materialHue(rp.material)},15%,10%),hsl(0,0%,18%))`}}/>
+                  <div style={{padding:'var(--space-sm)'}}>
+                    <div style={{fontSize:'var(--fs-caption-upper)',fontWeight:600,letterSpacing:'var(--ls-caption-upper)',textTransform:'uppercase',color:'var(--muted)',marginBottom:2}}>{rp.brand}</div>
+                    <div style={{fontSize:'var(--fs-title-sm)',fontWeight:600,color:'var(--ink)'}}>{rp.model}</div>
+                    <div style={{fontSize:'var(--fs-body-sm)',color:'var(--muted)',marginTop:4}}>{rp.price}</div>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {toast&&<Toast msg={toast} onDone={()=>setToast(null)}/>}
+      </>);
+    }
+
+    function App(){
+      return(
+        <div style={{background:'var(--canvas)',minHeight:'100vh',fontFamily:'var(--font-sans)'}}>
+          <SiteNav cur="produk.html"/>
+          <ProductDetailPage/>
+          <SiteFooter/>
+          <WAFAB/>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+  </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Order dibuat saat checkout, dengan payment_status dan production_status terpisah
+
+Status: accepted
+
+Prototype lama hanya membuat record Order *setelah* pembayaran (palsu) sukses, sehingga checkout yang gagal/ditinggal tidak meninggalkan jejak — tidak cocok untuk payment gateway sungguhan yang punya status pending/expired/gagal. Kami memutuskan Order dibuat begitu form checkout disubmit (sebelum redirect ke pembayaran), dengan `payment_status` (`menunggu_pembayaran`/`dibayar`/`gagal`/`kedaluwarsa`) dan `production_status` (`baru`/`produksi`/`siap_kirim`/`selesai`) sebagai dua field independen alih-alih satu enum gabungan. `production_status` baru mulai bergerak dari `baru` setelah `payment_status` menjadi `dibayar`. Alternatif satu-field-gabungan ditolak karena mencampur dua proses yang secara alami independen (pembayaran ditangani payment gateway/webhook, produksi ditangani tim admin) — memisahkannya membuat query "order mana yang gagal bayar" vs "order mana yang macet di produksi" tetap sederhana.

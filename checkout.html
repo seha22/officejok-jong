@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — OfficeJok</title>
+  <link rel="stylesheet" href="_ds/officejok-design-system-a3238d4b-129b-4725-8c81-c27871bb7f5f/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/officejok-design-system-a3238d4b-129b-4725-8c81-c27871bb7f5f/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/officejok-design-system-a3238d4b-129b-4725-8c81-c27871bb7f5f/tokens/spacing.css">
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script src="_ds/officejok-design-system-a3238d4b-129b-4725-8c81-c27871bb7f5f/_ds_bundle.js"></script>
+  <script src="cart-utils.js"></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{background:var(--canvas);color:var(--ink);font-family:var(--font-sans);overflow-x:hidden}
+    a{color:inherit;text-decoration:none}
+    .oj-inner{max-width:1280px;margin:0 auto;padding:0 var(--space-xl)}
+    .oj-nl{transition:color .15s}.oj-nl:hover{color:var(--primary)!important}
+    select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23969696' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+    @media(max-width:900px){.oj-2col{grid-template-columns:1fr!important}.oj-sticky{position:static!important}}
+    @media(max-width:768px){.oj-inner{padding:0 var(--space-sm)}}
+    @media(max-width:900px){.ojdl,.ojsb{display:none!important}}
+    @media(min-width:901px){.ojhb{display:none!important}}
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const NAV=[{l:'Produk',h:'produk.html'},{l:'Layanan',h:'layanan.html'},{l:'Portfolio',h:'portfolio.html'},{l:'Tentang Kami',h:'tentang-kami.html'},{l:'FAQ',h:'faq.html'},{l:'Kontak',h:'kontak.html'}];
+    const fmt=n=>'Rp '+n.toLocaleString('id-ID');
+
+    const REGIONS={'DKI Jakarta':['Jakarta Pusat','Jakarta Selatan','Jakarta Barat','Jakarta Timur','Jakarta Utara'],'Jawa Barat':['Bandung','Bekasi','Bogor','Depok','Cimahi','Tasikmalaya','Cirebon','Sukabumi','Karawang','Purwakarta'],'Banten':['Tangerang','Tangerang Selatan','Serang','Cilegon','Lebak','Pandeglang'],'Jawa Tengah':['Semarang','Surakarta','Magelang','Salatiga','Pekalongan','Tegal','Kudus','Purwokerto'],'DI Yogyakarta':['Yogyakarta','Sleman','Bantul','Gunung Kidul','Kulon Progo'],'Jawa Timur':['Surabaya','Malang','Sidoarjo','Gresik','Mojokerto','Pasuruan','Kediri','Jember','Banyuwangi'],'Sumatera Utara':['Medan','Deli Serdang','Binjai','Tebing Tinggi','Pematangsiantar'],'Sumatera Barat':['Padang','Bukittinggi','Solok','Payakumbuh'],'Riau':['Pekanbaru','Dumai','Siak','Kampar'],'Kepulauan Riau':['Batam','Tanjungpinang'],'Sumatera Selatan':['Palembang','Lubuklinggau','Prabumulih'],'Lampung':['Bandar Lampung','Metro'],'Kalimantan Barat':['Pontianak','Singkawang'],'Kalimantan Timur':['Samarinda','Balikpapan','Bontang','Kutai Kartanegara'],'Kalimantan Selatan':['Banjarmasin','Banjarbaru','Kotabaru'],'Sulawesi Selatan':['Makassar','Gowa','Maros','Takalar','Parepare'],'Sulawesi Utara':['Manado','Bitung','Tomohon'],'Bali':['Denpasar','Badung','Gianyar','Tabanan','Buleleng'],'Nusa Tenggara Barat':['Mataram','Lombok Tengah','Lombok Barat'],'Papua':['Jayapura','Sorong']};
+    const COURIERS=[{id:'jne',name:'JNE',service:'REG',days:'2–3 Hari',price:'Rp 24.000',priceNum:24000},{id:'jnt',name:'J&T',service:'EZ',days:'2–4 Hari',price:'Rp 22.000',priceNum:22000},{id:'tiki',name:'TIKI',service:'ECO',days:'3–5 Hari',price:'Rp 19.000',priceNum:19000},{id:'sicepat',name:'SiCepat',service:'BEST',days:'1–2 Hari',price:'Rp 35.000',priceNum:35000}];
+
+    function SearchBar(){
+      const [q,setQ]=React.useState('');
+      return(<form onSubmit={e=>{e.preventDefault();if(q.trim())location.href=`produk.html?q=${encodeURIComponent(q.trim())}`;}} className="ojsb" style={{display:'flex',alignItems:'center',background:'var(--canvas-elevated)',border:'1px solid var(--hairline)',height:36,maxWidth:240,flex:'0 1 240px'}}>
+        <button type="submit" style={{background:'none',border:'none',cursor:'pointer',padding:'0 10px',display:'flex',alignItems:'center',color:'var(--muted)',flexShrink:0}}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></button>
+        <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Cari produk..." style={{flex:1,height:'100%',background:'none',border:'none',outline:'none',color:'var(--ink)',fontFamily:'var(--font-sans)',fontSize:12,minWidth:0,padding:'0 8px 0 0'}}/>
+      </form>);
+    }
+
+    function CartBtn(){
+      const [cnt,setCnt]=React.useState(()=>{try{const c=JSON.parse(localStorage.getItem('oj_cart')||'[]');return c.reduce((a,i)=>a+(i.qty||1),0);}catch{return 0;}});
+      React.useEffect(()=>{const h=()=>{try{const c=JSON.parse(localStorage.getItem('oj_cart')||'[]');setCnt(c.reduce((a,i)=>a+(i.qty||1),0));}catch{}};window.addEventListener('ojcart',h);return()=>window.removeEventListener('ojcart',h);},[]);
+      return(<a href="keranjang.html" style={{position:'relative',display:'inline-flex',alignItems:'center',justifyContent:'center',width:40,height:40,color:'var(--ink)',flexShrink:0}}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        {cnt>0&&<span style={{position:'absolute',top:2,right:2,minWidth:16,height:16,borderRadius:9999,background:'var(--primary)',color:'#fff',fontSize:9,fontWeight:700,display:'flex',alignItems:'center',justifyContent:'center',padding:'0 3px'}}>{cnt>9?'9+':cnt}</span>}
+      </a>);
+    }
+
+    function SiteNav(){
+      const [op,setOp]=React.useState(false);
+      return(<>
+        <nav style={{position:'fixed',top:0,left:0,right:0,zIndex:100,height:64,display:'flex',alignItems:'center',padding:'0 var(--space-xl)',boxSizing:'border-box',fontFamily:'var(--font-sans)',background:'var(--canvas)',borderBottom:'1px solid var(--hairline)'}}>
+          <a href="index.html" style={{fontWeight:700,fontSize:13,letterSpacing:'2.5px',textTransform:'uppercase',color:'var(--primary)',flexShrink:0}}>OfficeJok</a>
+          <div className="ojdl" style={{display:'flex',gap:'var(--space-md)',flex:1,justifyContent:'center'}}>
+            {NAV.map(n=><a key={n.h} href={n.h} className="oj-nl" style={{fontSize:'var(--fs-nav)',fontWeight:600,letterSpacing:'var(--ls-nav)',textTransform:'uppercase',color:'var(--ink)'}}>{n.l}</a>)}
+          </div>
+          <div style={{display:'flex',gap:4,alignItems:'center',flexShrink:0}}>
+            <SearchBar/>
+            <CartBtn/>
+            <button onClick={()=>setOp(true)} className="ojhb" style={{background:'none',border:'none',color:'var(--ink)',fontSize:22,cursor:'pointer',padding:4,lineHeight:1}}>☰</button>
+          </div>
+        </nav>
+        {op&&<div style={{position:'fixed',inset:0,zIndex:200,background:'var(--canvas)',display:'flex',flexDirection:'column',padding:'var(--space-xl)',fontFamily:'var(--font-sans)'}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'var(--space-xl)'}}>
+            <span style={{fontWeight:700,fontSize:13,letterSpacing:'2.5px',textTransform:'uppercase',color:'var(--primary)'}}>OfficeJok</span>
+            <button onClick={()=>setOp(false)} style={{background:'none',border:'none',color:'var(--ink)',fontSize:24,cursor:'pointer'}}>✕</button>
+          </div>
+          {[{l:'Beranda',h:'index.html'},...NAV,{l:'Keranjang',h:'keranjang.html'}].map(n=><a key={n.h} href={n.h} style={{fontSize:'var(--fs-display-md)',fontWeight:500,color:'var(--ink)',padding:'var(--space-sm) 0',borderBottom:'1px solid var(--hairline)',display:'block'}}>{n.l}</a>)}
+        </div>}
+      </>);
+    }
+
+    function SiteFooter(){
+      return React.createElement(window.OfficeJokDesignSystem_a3238d.Footer,{brandName:'OfficeJok',columns:[
+        {heading:'Produk',links:['Kulit Premium','Sport Edition','Fabric Comfort','Full Custom']},
+        {heading:'Layanan',links:['Pembuatan Custom','Jasa Pemasangan','Konsultasi Material','Perbaikan Jok']},
+        {heading:'Informasi',links:['Tentang Kami','Portfolio','FAQ','Garansi Produk']},
+        {heading:'Kontak',links:['0812-3456-7890','info@officejok.id','Senin–Sabtu 08–17 WIB']},
+      ]});
+    }
+
+    function WAFAB(){
+      return(<a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" style={{position:'fixed',bottom:28,right:28,zIndex:90,width:56,height:56,borderRadius:'50%',background:'#25D366',display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 4px 20px rgba(0,0,0,0.4)'}}>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      </a>);
+    }
+
+    function StepBar({step}){
+      const steps=['Keranjang','Checkout','Pembayaran','Selesai'];
+      return(
+        <div style={{display:'flex',alignItems:'center',justifyContent:'center',padding:'var(--space-lg) 0',marginBottom:'var(--space-xl)',borderBottom:'1px solid var(--hairline)'}}>
+          {steps.map((s,i)=>(
+            <React.Fragment key={s}>
+              <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:6}}>
+                <div style={{width:28,height:28,borderRadius:'50%',background:i<step?'var(--primary)':i===step?'var(--primary)':'transparent',border:`1px solid ${i<=step?'var(--primary)':'var(--hairline)'}`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:10,fontWeight:700,color:i<=step?'#fff':'var(--muted)',transition:'all .2s'}}>
+                  {i<step?'✓':i+1}
+                </div>
+                <span style={{fontSize:10,fontWeight:600,letterSpacing:'1px',textTransform:'uppercase',color:i===step?'var(--ink)':i<step?'var(--primary)':'var(--muted)',whiteSpace:'nowrap'}}>{s}</span>
+              </div>
+              {i<steps.length-1&&<div style={{flex:1,height:1,background:i<step?'var(--primary)':'var(--hairline)',maxWidth:72,margin:'0 var(--space-sm)',marginBottom:20,transition:'background .3s'}}/>}
+            </React.Fragment>
+          ))}
+        </div>
+      );
+    }
+
+    const labelSt={fontSize:'var(--fs-caption-upper)',fontWeight:600,letterSpacing:'var(--ls-caption-upper)',textTransform:'uppercase',color:'var(--muted)',marginBottom:8,display:'block'};
+    const inputSt={width:'100%',height:44,padding:'0 12px',background:'var(--canvas)',border:'1px solid var(--hairline)',color:'var(--ink)',fontFamily:'var(--font-sans)',fontSize:'var(--fs-body-md)',outline:'none',boxSizing:'border-box'};
+    const inputFocusSt='oj-input';
+
+    function FieldError({msg}){
+      if(!msg)return null;
+      return <span style={{fontSize:11,color:'var(--primary)',marginTop:4,display:'block'}}>{msg}</span>;
+    }
+
+    function SectionTitle({children}){
+      return <div style={{fontSize:'var(--fs-caption-upper)',fontWeight:600,letterSpacing:'var(--ls-caption-upper)',textTransform:'uppercase',color:'var(--muted)',marginBottom:'var(--space-md)',paddingBottom:'var(--space-xs)',borderBottom:'1px solid var(--hairline)'}}>{children}</div>;
+    }
+
+    function CheckoutPage(){
+      const [cart]=React.useState(()=>window.OJCart.get());
+      const subtotal=cart.reduce((a,i)=>a+i.priceNum*i.qty,0);
+
+      const [form,setForm]=React.useState({nama:'',whatsapp:'',email:'',alamat:'',provinsi:'',kota:'',kecamatan:'',kodePos:''});
+      const [courier,setCourier]=React.useState(null);
+      const [errors,setErrors]=React.useState({});
+      const [submitting,setSubmitting]=React.useState(false);
+
+      const set=(k,v)=>{
+        setForm(f=>({...f,[k]:v}));
+        if(errors[k])setErrors(e=>({...e,[k]:null}));
+        if(k==='provinsi')setForm(f=>({...f,provinsi:v,kota:''}));
+      };
+
+      const cities=REGIONS[form.provinsi]||[];
+      const ongkir=courier?courier.priceNum:0;
+      const total=subtotal+ongkir;
+
+      const validate=()=>{
+        const e={};
+        if(!form.nama.trim())e.nama='Wajib diisi';
+        if(!form.whatsapp.trim())e.whatsapp='Wajib diisi';
+        else if(!/^[0-9+\-\s]{8,15}$/.test(form.whatsapp.trim()))e.whatsapp='Format nomor tidak valid';
+        if(!form.email.trim())e.email='Wajib diisi';
+        else if(!form.email.includes('@'))e.email='Format email tidak valid';
+        if(!form.alamat.trim())e.alamat='Wajib diisi';
+        if(!form.provinsi)e.provinsi='Pilih provinsi';
+        if(!form.kota)e.kota='Pilih kota';
+        if(!form.kodePos.trim())e.kodePos='Wajib diisi';
+        if(!courier)e.courier='Pilih salah satu kurir';
+        return e;
+      };
+
+      const handleSubmit=(e)=>{
+        e.preventDefault();
+        const errs=validate();
+        if(Object.keys(errs).length>0){setErrors(errs);return;}
+        setSubmitting(true);
+        const checkoutData={...form,courier,subtotal,ongkir,total,items:cart};
+        localStorage.setItem('oj_checkout',JSON.stringify(checkoutData));
+        setTimeout(()=>window.location.href='payment.html',300);
+      };
+
+      if(cart.length===0){
+        React.useEffect(()=>{window.location.href='keranjang.html';},[]);
+        return null;
+      }
+
+      return(
+        <section style={{paddingTop:'calc(64px + var(--space-xl))',paddingBottom:'var(--space-super)'}}>
+          <div className="oj-inner">
+            <StepBar step={1}/>
+
+            <div style={{marginBottom:'var(--space-xl)'}}>
+              <div style={{fontSize:'var(--fs-caption-upper)',fontWeight:600,letterSpacing:'var(--ls-caption-upper)',textTransform:'uppercase',color:'var(--muted)',marginBottom:'var(--space-xxs)'}}>Langkah 2 dari 4</div>
+              <h1 style={{fontSize:'clamp(28px,3.5vw,48px)',fontWeight:500,letterSpacing:'var(--ls-display-xl)',color:'var(--ink)'}}>Informasi Pengiriman</h1>
+            </div>
+
+            <form onSubmit={handleSubmit} noValidate>
+              <div className="oj-2col" style={{display:'grid',gridTemplateColumns:'1fr 400px',gap:'var(--space-xxl)',alignItems:'start'}}>
+
+                {/* ── LEFT: Form ── */}
+                <div style={{display:'flex',flexDirection:'column',gap:'var(--space-xl)'}}>
+
+                  {/* Data Penerima */}
+                  <div style={{background:'var(--canvas-elevated)',border:'1px solid var(--hairline)',padding:'var(--space-xl)'}}>
+                    <SectionTitle>Data Penerima</SectionTitle>
+                    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'var(--space-sm)',marginBottom:'var(--space-sm)'}}>
+                      <div>
+                        <label style={labelSt}>Nama Lengkap</label>
+                        <input style={{...inputSt,borderColor:errors.nama?'var(--primary)':'var(--hairline)'}} value={form.nama} onChange={e=>set('nama',e.target.value)} placeholder="Nama sesuai KTP"/>
+                        <FieldError msg={errors.nama}/>
+                      </div>
+                      <div>
+                        <label style={labelSt}>Nomor WhatsApp</label>
+                        <input style={{...inputSt,borderColor:errors.whatsapp?'var(--primary)':'var(--hairline)'}} value={form.whatsapp} onChange={e=>set('whatsapp',e.target.value)} placeholder="08xxxxxxxxxx" type="tel"/>
+                        <FieldError msg={errors.whatsapp}/>
+                      </div>
+                    </div>
+                    <div>
+                      <label style={labelSt}>Email</label>
+                      <input style={{...inputSt,borderColor:errors.email?'var(--primary)':'var(--hairline)'}} value={form.email} onChange={e=>set('email',e.target.value)} placeholder="email@contoh.com" type="email"/>
+                      <FieldError msg={errors.email}/>
+                    </div>
+                  </div>
+
+                  {/* Alamat Pengiriman */}
+                  <div style={{background:'var(--canvas-elevated)',border:'1px solid var(--hairline)',padding:'var(--space-xl)'}}>
+                    <SectionTitle>Alamat Pengiriman</SectionTitle>
+                    <div style={{marginBottom:'var(--space-sm)'}}>
+                      <label style={labelSt}>Alamat Lengkap</label>
+                      <textarea style={{...inputSt,height:88,padding:'10px 12px',resize:'vertical',lineHeight:'var(--lh-body)',borderColor:errors.alamat?'var(--primary)':'var(--hairline)'}} value={form.alamat} onChange={e=>set('alamat',e.target.value)} placeholder="Nama jalan, nomor rumah, RT/RW, nama gedung/perumahan"/>
+                      <FieldError msg={errors.alamat}/>
+                    </div>
+                    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'var(--space-sm)',marginBottom:'var(--space-sm)'}}>
+                      <div>
+                        <label style={labelSt}>Provinsi</label>
+                        <select style={{...inputSt,cursor:'pointer',paddingRight:32,borderColor:errors.provinsi?'var(--primary)':'var(--hairline)'}} value={form.provinsi} onChange={e=>{setForm(f=>({...f,provinsi:e.target.value,kota:''}));if(errors.provinsi)setErrors(er=>({...er,provinsi:null}));}}>
+                          <option value="">Pilih Provinsi</option>
+                          {Object.keys(REGIONS).map(p=><option key={p} value={p}>{p}</option>)}
+                        </select>
+                        <FieldError msg={errors.provinsi}/>
+                      </div>
+                      <div>
+                        <label style={labelSt}>Kota / Kabupaten</label>
+                        <select style={{...inputSt,cursor:form.provinsi?'pointer':'not-allowed',paddingRight:32,opacity:form.provinsi?1:0.5,borderColor:errors.kota?'var(--primary)':'var(--hairline)'}} value={form.kota} onChange={e=>set('kota',e.target.value)} disabled={!form.provinsi}>
+                          <option value="">{form.provinsi?'Pilih Kota':'Pilih provinsi dulu'}</option>
+                          {cities.map(c=><option key={c} value={c}>{c}</option>)}
+                        </select>
+                        <FieldError msg={errors.kota}/>
+                      </div>
+                    </div>
+                    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'var(--space-sm)'}}>
+                      <div>
+                        <label style={labelSt}>Kecamatan</label>
+                        <input style={inputSt} value={form.kecamatan} onChange={e=>set('kecamatan',e.target.value)} placeholder="Nama kecamatan"/>
+                      </div>
+                      <div>
+                        <label style={labelSt}>Kode Pos</label>
+                        <input style={{...inputSt,borderColor:errors.kodePos?'var(--primary)':'var(--hairline)'}} value={form.kodePos} onChange={e=>set('kodePos',e.target.value.replace(/\D/g,'').slice(0,5))} placeholder="12345" maxLength={5} inputMode="numeric"/>
+                        <FieldError msg={errors.kodePos}/>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* ── RIGHT: Kurir + Summary ── */}
+                <div className="oj-sticky" style={{position:'sticky',top:80,display:'flex',flexDirection:'column',gap:'var(--space-md)'}}>
+
+                  {/* Pilihan Kurir */}
+                  <div style={{background:'var(--canvas-elevated)',border:'1px solid var(--hairline)',padding:'var(--space-xl)'}}>
+                    <SectionTitle>Pilihan Kurir</SectionTitle>
+                    {errors.courier&&<div style={{fontSize:11,color:'var(--primary)',marginBottom:'var(--space-sm)'}}>{errors.courier}</div>}
+                    <div style={{display:'flex',flexDirection:'column',gap:'var(--space-xs)'}}>
+                      {COURIERS.map(c=>{
+                        const sel=courier&&courier.id===c.id;
+                        return(
+                          <button key={c.id} type="button" onClick={()=>{setCourier(c);if(errors.courier)setErrors(e=>({...e,courier:null}));}} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'var(--space-sm) var(--space-md)',border:`1px solid ${sel?'var(--primary)':'var(--hairline)'}`,background:sel?'rgba(218,41,28,0.06)':'var(--canvas)',cursor:'pointer',transition:'all .15s',textAlign:'left'}}>
+                            <div style={{display:'flex',alignItems:'center',gap:10}}>
+                              <div style={{width:16,height:16,borderRadius:'50%',border:`2px solid ${sel?'var(--primary)':'var(--hairline)'}`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                                {sel&&<div style={{width:8,height:8,borderRadius:'50%',background:'var(--primary)'}}/>}
+                              </div>
+                              <div>
+                                <div style={{fontSize:'var(--fs-body-md)',fontWeight:600,color:'var(--ink)'}}>{c.name} <span style={{color:'var(--muted)',fontWeight:400}}>— {c.service}</span></div>
+                                <div style={{fontSize:'var(--fs-caption)',color:'var(--muted)'}}>{c.days}</div>
+                              </div>
+                            </div>
+                            <span style={{fontSize:'var(--fs-body-md)',fontWeight:700,color:sel?'var(--primary)':'var(--ink)',flexShrink:0,marginLeft:8}}>{c.price}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Ringkasan Pesanan */}
+                  <div style={{background:'var(--canvas-elevated)',border:'1px solid var(--hairline)',padding:'var(--space-xl)'}}>
+                    <SectionTitle>Ringkasan Pesanan</SectionTitle>
+                    <div style={{display:'flex',flexDirection:'column',gap:'var(--space-xs)',marginBottom:'var(--space-md)'}}>
+                      {cart.map(item=>(
+                        <div key={item.id} style={{display:'flex',justifyContent:'space-between',gap:'var(--space-sm)'}}>
+                          <span style={{fontSize:'var(--fs-body-sm)',color:'var(--body)',flex:1,lineHeight:'var(--lh-body)'}}>{item.brand} {item.model} <span style={{color:'var(--muted)'}}>×{item.qty}</span></span>
+                          <span style={{fontSize:'var(--fs-body-sm)',color:'var(--ink)',fontWeight:600,flexShrink:0}}>{fmt(item.priceNum*item.qty)}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div style={{borderTop:'1px solid var(--hairline)',paddingTop:'var(--space-sm)',display:'flex',flexDirection:'column',gap:'var(--space-xs)'}}>
+                      <div style={{display:'flex',justifyContent:'space-between'}}>
+                        <span style={{fontSize:'var(--fs-body-sm)',color:'var(--body)'}}>Subtotal produk</span>
+                        <span style={{fontSize:'var(--fs-body-sm)',color:'var(--ink)',fontWeight:600}}>{fmt(subtotal)}</span>
+                      </div>
+                      <div style={{display:'flex',justifyContent:'space-between'}}>
+                        <span style={{fontSize:'var(--fs-body-sm)',color:'var(--body)'}}>Ongkos kirim</span>
+                        <span style={{fontSize:'var(--fs-body-sm)',color:courier?'var(--ink)':'var(--muted)',fontWeight:courier?600:400}}>{courier?courier.price:'Pilih kurir'}</span>
+                      </div>
+                      <div style={{display:'flex',justifyContent:'space-between',paddingTop:'var(--space-xs)',borderTop:'1px solid var(--hairline)',marginTop:'var(--space-xs)'}}>
+                        <span style={{fontSize:'var(--fs-caption-upper)',fontWeight:600,letterSpacing:'var(--ls-caption-upper)',textTransform:'uppercase',color:'var(--muted)'}}>Total</span>
+                        <span style={{fontSize:'var(--fs-display-md)',fontWeight:700,color:'var(--ink)',letterSpacing:'var(--ls-display-md)',transition:'all .2s'}}>{fmt(total)}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button type="submit" disabled={submitting} style={{width:'100%',height:52,background:'var(--primary)',color:'#fff',border:'none',fontFamily:'var(--font-sans)',fontSize:'var(--fs-button)',fontWeight:700,letterSpacing:'var(--ls-button)',textTransform:'uppercase',cursor:submitting?'wait':'pointer',display:'flex',alignItems:'center',justifyContent:'center',gap:8,opacity:submitting?0.7:1,transition:'opacity .2s'}}>
+                    {submitting?'Memproses...':<>Lanjut ke Pembayaran<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></>}
+                  </button>
+
+                  <a href="keranjang.html" style={{textAlign:'center',fontSize:'var(--fs-caption)',color:'var(--muted)',display:'block',marginTop:'var(--space-xs)'}}>← Kembali ke Keranjang</a>
+                </div>
+              </div>
+            </form>
+          </div>
+        </section>
+      );
+    }
+
+    function App(){
+      return(<div style={{background:'var(--canvas)',minHeight:'100vh',fontFamily:'var(--font-sans)'}}>
+        <SiteNav/>
+        <CheckoutPage/>
+        <SiteFooter/>
+        <WAFAB/>
+      </div>);
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+  </script>
+</body>
+</html>
